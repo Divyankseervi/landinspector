@@ -156,7 +156,7 @@ npm start
 
 ## 👨‍💻 Author
 
-**Keshav Jhunjhunwala**  
+**Divyank Seervi**  
 AI/ML Developer | Full-Stack Engineer 🚀
 
 ---
