@@ -1,4 +1,4 @@
-# 🌍 TITANS — AI Land Intelligence Platform
+# 🌍 TERRAVO — AI Land Intelligence Platform
 
 ## 📌 Overview
 
