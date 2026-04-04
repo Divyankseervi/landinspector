@@ -1,19 +1,61 @@
-# Node
+# ============================================
+# Environment & Secrets
+# ============================================
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+
+# ============================================
+# Node.js
+# ============================================
 node_modules/
 dist/
-.env
-
-# Python
-venv/
-__pycache__/
-*.pyc
-
-# Vite
+build/
 frontend/node_modules/
 frontend/dist/
+roi/backend/node_modules/
 
-# ROI backend
-roi-intelligence-engine/backend/node_modules/
+# ============================================
+# Python
+# ============================================
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
 
-# OS
+# ============================================
+# Keys & Certificates
+# ============================================
+*.pem
+*.key
+*.cert
+*.p12
+service-account*.json
+*-credentials.json
+
+# ============================================
+# OS Files
+# ============================================
 .DS_Store
+Thumbs.db
+Desktop.ini
+
+# ============================================
+# IDE
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ============================================
+# Large binary files (ML backend)
+# ============================================
+ml-backend/*.jpg
+ml-backend/*.png
+ml-backend/*.jpeg
+ml-backend/change_output.jpg

@@ -1,6 +1,11 @@
+import os
 import ee
 
-ee.Initialize(project="land-487310")
+GEE_PROJECT_ID = os.environ.get("GEE_PROJECT_ID", "")
+if not GEE_PROJECT_ID:
+    print("⚠️  WARNING: GEE_PROJECT_ID not set. Satellite imagery features will not work.")
+
+ee.Initialize(project=GEE_PROJECT_ID)
 
 def get_image(region, start_date, end_date):
     collection = (

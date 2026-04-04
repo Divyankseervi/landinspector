@@ -1,7 +1,9 @@
+import os
 import ee
 
 # Initialize Earth Engine
-ee.Initialize(project="land-487310")
+GEE_PROJECT_ID = os.environ.get("GEE_PROJECT_ID", "")
+ee.Initialize(project=GEE_PROJECT_ID)
 
 
 def create_region(lat, lon, buffer_m=1000):

@@ -110,16 +110,36 @@ Calculates how suitable land is for construction or agriculture.
 
 ## 🖥️ Installation & Setup
 
-### Clone Repository
+### 1. Clone Repository
 
 ```bash
-git clone https://github.com/your-username/titans.git
-cd titans
+git clone https://github.com/your-username/landinspector.git
+cd landinspector
 ```
 
 ---
 
-### Install Dependencies
+### 2. Set Up Environment Variables
+
+Copy the example environment file and fill in your API keys:
+
+```bash
+cp .env.example .env
+```
+
+You'll need the following keys:
+
+| Variable | Required For | Get It From |
+|----------|-------------|-------------|
+| `GEMINI_API_KEY` | AI Vision Analysis | [Google AI Studio](https://aistudio.google.com/app/apikey) |
+| `GEE_PROJECT_ID` | Satellite Imagery | [Google Cloud Console](https://console.cloud.google.com/) |
+| `OPENWEATHER_API_KEY` | Weather Data (optional) | [OpenWeatherMap](https://openweathermap.org/api) |
+
+> ⚠️ **Never commit your `.env` file.** It is already listed in `.gitignore`.
+
+---
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -127,20 +147,20 @@ pip install -r requirements.txt
 
 ---
 
-### Run Backend Server
+### 4. Run Backend Server
 
 ```bash
-uvicorn main:app --reload
+uvicorn ml-backend.api:app --reload --port 8000
 ```
 
 ---
 
-### Run Frontend
+### 5. Run Frontend
 
 ```bash
 cd frontend
 npm install
-npm start
+npm run dev
 ```
 
 ---

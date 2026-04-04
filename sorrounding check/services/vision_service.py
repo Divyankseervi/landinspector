@@ -1,11 +1,17 @@
+import os
 import requests
 import json
 from io import BytesIO
 from PIL import Image
 import google.generativeai as genai
 
-# 1. Put your free Gemini API Key here
-GEMINI_API_KEY = "AIzaSyB3d850yvZDQ8-Ep7VBAD0t6_idmaeIqM4"
+# Load Gemini API Key from environment variable
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+
+if not GEMINI_API_KEY:
+    print("⚠️  WARNING: GEMINI_API_KEY not set. Vision AI features will not work.")
+    print("   Set it via: export GEMINI_API_KEY=your_key_here (Linux/Mac)")
+    print("   Or:         set GEMINI_API_KEY=your_key_here (Windows)")
 
 genai.configure(api_key=GEMINI_API_KEY)
 
