@@ -1,0 +1,19 @@
+.setlab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr);gap:18px;margin:20px 0}
+.setlab .plan,.setlab .offsets,.setlab .lab-note{border-radius:18px;padding:24px;background:white;border:1px solid #d6e3db}
+.setlab .plan{display:flex;flex-direction:column;justify-content:space-between;background-color:#092e29;background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:28px 28px;color:#a6ffdb}
+.setlab .plan-head{display:flex;justify-content:space-between;gap:10px;font:600 12px monospace}
+.setlab .plan-head span:last-child{color:#ffda99}
+.setlab svg{width:100%;height:340px}
+.setlab h2{font-size:clamp(26px,3vw,44px);font-weight:650;letter-spacing:-.045em;margin:4px 0}
+.setlab small,.setlab strong,.setlab .lab-note button{color:#087456;font-weight:700}
+.setlab p{font-size:14px;color:#516961;line-height:1.6;margin:4px 0}
+.setlab .choices{margin:14px 0}
+.setlab .choices button{width:100%;display:grid;grid-template-columns:44px 1fr 70px;align-items:center;text-align:left;gap:6px;padding:6px 9px;border-radius:6px;font:13px monospace}
+.setlab .choices button:hover{background:#eff5ef}
+.setlab .choices button[aria-pressed=true]{background:#123f36;color:white}
+.setlab meter{width:100%;height:12px}
+.setlab meter::-webkit-meter-optimum-value{background:#22b68b}
+.setlab .choices span:last-child{text-align:right}
+.setlab .lab-note{grid-column:1/-1}
+@media(max-width:1050px){.setlab{grid-template-columns:1fr}.setlab svg{height:225px}}
+@media print{.setlab{print-color-adjust:exact;display:block}.setlab .ts-actions,.setlab .lab-note button,.ts-token{display:none}.setlab svg{height:180px}.setlab .choices button{padding:2px}}

@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import sqlite3
+from contextlib import closing
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -114,7 +115,7 @@ def analyze(payload:GeometryRequest,_:None=Depends(auth)):
 
 @router.get("/cases")
 def list_cases(_:None=Depends(auth),limit:int=Query(default=30,ge=1,le=100)):
-    with _db() as con:
+    with closing(_db()) as con, con:
         rows=con.execute("SELECT id,title,created_at,report_json FROM parcel_cases ORDER BY created_at DESC,id DESC LIMIT ?",(limit,)).fetchall()
     return [{"id":r["id"],"title":r["title"],"created_at":r["created_at"],
              "area_m2":json.loads(r["report_json"])["geometry"]["area_m2"]} for r in rows]
@@ -124,7 +125,7 @@ def save_case(payload:CaseRequest,_:None=Depends(auth)):
     report=_analyze(payload.coordinates,payload.include_osm,payload.radius_m)
     item_id=uuid.uuid4().hex
     created_at=datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with _db() as con:
+    with closing(_db()) as con, con:
         con.execute("INSERT INTO parcel_cases VALUES (?,?,?,?,?)",
                     (item_id,payload.title.strip(),created_at,
                      json.dumps(payload.coordinates,separators=(",",":")),
@@ -136,7 +137,7 @@ def save_case(payload:CaseRequest,_:None=Depends(auth)):
 def get_case(item_id:str,_:None=Depends(auth)):
     if len(item_id)!=32 or not all(c in "0123456789abcdef" for c in item_id):
         raise HTTPException(status_code=404,detail="Case not found")
-    with _db() as con:
+    with closing(_db()) as con, con:
         row=con.execute("SELECT * FROM parcel_cases WHERE id=?",(item_id,)).fetchone()
     if not row:raise HTTPException(status_code=404,detail="Case not found")
     return {"id":row["id"],"title":row["title"],"created_at":row["created_at"],
@@ -147,8 +148,16 @@ def get_case(item_id:str,_:None=Depends(auth)):
 def delete_case(item_id:str,_:None=Depends(auth)):
     if len(item_id)!=32 or not all(c in "0123456789abcdef" for c in item_id):
         raise HTTPException(status_code=404,detail="Case not found")
-    with _db() as con:
+    with closing(_db()) as con, con:
         cursor=con.execute("DELETE FROM parcel_cases WHERE id=?",(item_id,))
         con.commit()
     if cursor.rowcount==0:raise HTTPException(status_code=404,detail="Case not found")
     return {"deleted":True}
+
+@router.post("/setbacks")
+def setback_analysis(payload: GeometryRequest, _: None = Depends(auth)):
+    from setbacks import scenarios
+    try:
+        return scenarios(payload.coordinates)
+    except ParcelError as err:
+        raise HTTPException(status_code=422, detail=str(err)) from err

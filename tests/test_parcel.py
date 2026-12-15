@@ -73,6 +73,14 @@ class ApiTests(unittest.TestCase):
     def tearDown(self):
         self.token_patch.stop();self.db_patch.stop();self.tmp.cleanup()
 
+    def test_setback_access_and_shape(self):
+        url = "/api/parcel/setbacks"
+        body = {"coordinates": self.coords}
+        self.assertIn(self.client.post(url, json=body).status_code, (401, 403))
+        result = self.client.post(url, json=body, headers=self.headers)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(len(result.json()["features"]), 9)
+
     def test_analyze_and_saved_case_crud(self):
         payload={"coordinates":self.coords,"include_osm":False}
         res=self.client.post("/api/parcel/analyze",json=payload,headers=self.headers)

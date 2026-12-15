@@ -1,3 +1,4 @@
+import SetbackLab from "./SetbackLab";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, useMap, useMapEvents } from "react-leaflet";
@@ -91,6 +92,7 @@ export default function ParcelWorkspace(){
       const obj=JSON.parse(text);
       const shape=obj.type==="FeatureCollection"?obj.features?.[0]?.geometry:obj.type==="Feature"?obj.geometry:obj;
       if(shape?.type!=="Polygon"||!Array.isArray(shape.coordinates?.[0]))throw Error("Import a GeoJSON Polygon or Feature containing one polygon.");
+      if(shape.coordinates.length!==1 || (obj.type==="FeatureCollection" && obj.features.length!==1)) throw Error("Use one polygon without holes.");
       const ring=shape.coordinates[0].map(p=>[Number(p[1]),Number(p[0])]);
       if(ring.length>1 && ring[0][0]===ring.at(-1)[0] && ring[0][1]===ring.at(-1)[1])ring.pop();
       if(ring.length<3||ring.length>100||ring.some(p=>!Number.isFinite(p[0])||!Number.isFinite(p[1])))throw Error("The polygon contains invalid coordinates.");
@@ -101,15 +103,16 @@ export default function ParcelWorkspace(){
   const comparing=cases.filter(c=>selected.includes(c.id));
   return <div className="ts-app">
     <aside className="ts-sidebar">
-      <Link to="/" className="ts-brand"><span className="ts-brand-icon">◈</span><span>LAND<span className="ts-mint">INSPECTOR</span><small>TER R A S C O P E  /  V 2</small></span></Link>
+      <Link to="/" className="ts-brand"><span className="ts-brand-icon">◈</span><span>LAND<span className="ts-mint">INSPECTOR</span><small>TERRAVO / TERRASCOPE</small></span></Link>
       <span className="ts-sidebar-label">PARCEL INTELLIGENCE</span>
-      <nav aria-label="Workspace"><button className={tab==="explore"?"active":""} onClick={()=>setTab("explore")}>⌖ &nbsp; Explore parcel</button><button className={tab==="cases"?"active":""} onClick={()=>setTab("cases")}>▣ &nbsp; Saved cases <span>{cases.length||""}</span></button><button className={tab==="method"?"active":""} onClick={()=>setTab("method")}>◷ &nbsp; Method & sources</button></nav>
+      <nav aria-label="Workspace"><button className={tab==="explore"?"active":""} onClick={()=>setTab("explore")}>⌖ &nbsp; Explore parcel</button><button className={tab==="lab"?"active":""} onClick={()=>setTab("lab")}>◩ &nbsp; Setback lab</button><button className={tab==="cases"?"active":""} onClick={()=>setTab("cases")}>▣ &nbsp; Saved cases <span>{cases.length||""}</span></button><button className={tab==="method"?"active":""} onClick={()=>setTab("method")}>◷ &nbsp; Method & sources</button></nav>
       <div className="ts-side-bottom"><div className="ts-live-dot"/>SOURCE-TRANSPARENT WORKSPACE<p>Maps from OpenStreetMap. Reports from geometry and requested OSM data only. No invented scores.</p><Link to="/dashboard">Legacy dashboard ↗</Link></div>
     </aside>
     <main className="ts-main">
-      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tab==="explore"?"Know the ground.":tab==="cases"?"Your evidence library.":"Methodology, not magic."}</h1><p>{tab==="explore"?"Select a polygon. Measure its area. Check mapped surroundings. Save a traceable investigation.":tab==="cases"?"Saved locally in this server's SQLite database, never substituted with generated results.":"Every number has a source, a method and a stated limit."}</p></div><span className="ts-env">● LOCAL OR SELF-HOSTED DATA</span></header>
+      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tab==="lab"?"Setback lab":tab==="explore"?"Know the ground.":tab==="cases"?"Your evidence library.":"Methodology, not magic."}</h1><p>{tab==="lab"?"Compare nine distances from the parcel edge. Select a row to redraw the interior.":tab==="explore"?"Select a polygon. Measure its area. Check mapped surroundings. Save a traceable investigation.":tab==="cases"?"Saved locally in this server's SQLite database, never substituted with generated results.":"Every number has a source, a method and a stated limit."}</p></div><span className="ts-env">● LOCAL OR SELF-HOSTED DATA</span></header>
       <div className="ts-token"><label>Access token (only if your server requires one) <input type="password" value={token} onChange={e=>setToken(e.target.value)} placeholder="Optional bearer token" autoComplete="off" /></label><span>Stored in this browser tab only. Use HTTPS for remote deployment.</span></div>
       {error&&<div className="ts-alert" role="alert"><span>{error}</span><button aria-label="Dismiss error" onClick={()=>setError("")}>×</button></div>}
+      {tab==="lab"&&<SetbackLab points={points} token={token} call={call} download={download} edit={()=>setTab("explore")}/>}
       {tab==="explore"&&<div className="ts-layout">
         <section className="ts-map-panel"><div className="ts-section-head"><div><div className="ts-kicker">01 / BOUNDARY SELECTION</div><h2>Parcel canvas</h2></div><div className="ts-actions"><button className="ts-btn quiet" onClick={shareLocation}>◎ My location</button><button className="ts-btn quiet" disabled={points.length===0} onClick={()=>{setPoints(v=>v.slice(0,-1));setReport(null)}}>↶ Undo</button><button className="ts-btn quiet" disabled={points.length===0} onClick={()=>{setPoints([]);setReport(null)}}>× Clear</button></div></div>
           <div className="ts-mapbox"><MapContainer center={initial} zoom={13} scrollWheelZoom={true} className="ts-map"><TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/><ClickToAdd onAdd={appendPoint}/><CenterMap center={mapCenter}/>{points.map((p,i)=><CircleMarker key={i} center={p} radius={7} pathOptions={{color:"#0b241d",weight:2,fillColor:"#46e6ab",fillOpacity:1}}/>)}{polygon.length>=3?<Polygon positions={polygon} pathOptions={{color:"#0d9e75",fillColor:"#42d3a7",fillOpacity:0.3,weight:3}}/>:points.length>=2?<Polyline positions={points} pathOptions={{color:"#0d9e75",weight:3}}/>:null}</MapContainer>

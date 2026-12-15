@@ -2,6 +2,14 @@
 
 LandInspector TerraScope is an evidence-first parcel inspection prototype. Its primary working feature is the **Parcel Evidence Workspace**: select a polygon on a map (or import GeoJSON), calculate its area and perimeter, optionally query mapped facilities through OpenStreetMap, then save, compare and export parcel investigations. It does not invent risk scores or claim to certify land ownership.
 
+## Terravo · Setback lab
+
+Open **Parcel workspace → Setback lab** with an empty canvas to try the fictional example. Switch from 3 m to 5 m. The narrow connection disappears and the remaining area splits in two. Draw, import or reopen a parcel in Explore to repeat the analysis on your own boundary. Clear the canvas to restore the example.
+
+The lab calls `POST /api/parcel/setbacks` with the same latitude/longitude pairs and optional bearer token as the analysis endpoint. It never requests nearby facilities or saves a case. Export all nine scenarios as one GeoJSON FeatureCollection for GIS use. Each nonempty feature is a MultiPolygon in longitude/latitude order. A collapsed interior has null geometry.
+
+Shapely applies a negative buffer in a local metre plane, with 16 segments per quarter circle. The distances are hypothetical and uniform. Results exclude zoning, easements, road access and terrain. Only single simple input polygons without holes are supported. Reinstall requirements-web.txt when upgrading.
+
 ## Getting started
 
 Use **Python 3.11+** and **Node.js 22+**. Clone the repository and run:
