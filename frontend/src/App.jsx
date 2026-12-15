@@ -10,454 +10,51 @@ import SafetyScore from "./components/SafetyScore";
 import RoiAnalysis from "./components/RoiAnalysis";
 import { analyzeLand } from "./api";
 import "./landing.css";
+import "./landing-v2.css";
 
 /* ===========================
    Landing Page Component
 =========================== */
 function Landing() {
+  const modules = [
+    {n:"01",title:"Parcel field workspace", desc:"Draw a parcel, compute area and perimeter, check nearby mapped facilities, then save a reproducible case file.", status:"Fully integrated",link:"/parcel-workspace"},
+    {n:"02",title:"Record comparison",desc:"Inspect two saved land cases side by side, compare calculated parcel area and reopen source reports.",status:"Fully integrated",link:"/parcel-workspace"},
+    {n:"03",title:"Evidence exports",desc:"Download GeoJSON geometry and source-labelled JSON reports for planning or review.",status:"Fully integrated",link:"/parcel-workspace"},
+    {n:"04",title:"Experimental analysis lab",desc:"Existing research modules for exploratory land verification and suitability; not authoritative assessments.",status:"Experimental",link:"/dashboard"}
+  ];
   return (
-    <div className="landing-page" id="top">
-      <header className="landing-header">
-        <nav>
-          <div className="logo">
-            <div className="logo-icon">LI</div>
-            <div className="logo-text">
-              <h1>Land Intelligence</h1>
-              <p>AI-Powered Analysis</p>
-            </div>
-          </div>
-          <div className="nav-links">
-            <a href="#top">Home</a>
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <Link to="/parcel-workspace" className="btn-primary">Parcel Evidence Workspace</Link>
-            <Link to="/verify-land" className="btn-secondary">Verify Land & Check</Link>
-            <Link to="/surroundings" className="btn-secondary">Surroundings Analysis</Link>
-            <Link to="/roi-analysis" className="btn-secondary">ROI Analysis</Link>
-            <Link to="/safety-quick" className="btn-secondary">Quick Safety Check</Link>
-            <Link to="/parcel-workspace" className="btn-primary">Open TerraScope Workspace</Link>
-          </div>
-        </nav>
+    <div className="li-site">
+      <header className="li-header">
+        <Link to="/" className="li-logo"><span className="li-mark">◈</span><span>LANDINSPECTOR<small>TERRASCOPE</small></span></Link>
+        <nav aria-label="Site navigation"><a href="#features">Platform</a><a href="#method">How it works</a><a href="#transparency">Sources</a><Link to="/parcel-workspace" className="li-button tiny">Launch workspace ↗</Link></nav>
       </header>
-
-      <main className="landing-main">
-        <section className="page-header">
-          <h1>LandInspector TerraScope</h1>
-          <p>Real parcel geometry, mapped context and saved investigations.</p>
-          <p style={{maxWidth:"850px",margin:"16px auto",fontSize:"14px",color:"#5a7267"}}>NEW: The TerraScope workspace produces real geometric measurements from your own polygon. Nearby observations are requested from OpenStreetMap and clearly marked unavailable if the source cannot be reached. Other legacy prediction modules remain experimental.</p>
-          <div className="hero-actions">
-            <Link to="/dashboard" className="btn-primary">Start Analyzing</Link>
-            <Link to="/roi-analysis" className="btn-secondary">ROI Analysis</Link>
-            <a href="#features" className="btn-secondary">Explore Features</a>
+      <main>
+        <div className="li-hero">
+          <div className="li-hero-inner">
+            <div className="li-eyebrow"><span className="li-pulse"/> THE LAND INTELLIGENCE WORKSPACE</div>
+            <h1>See beyond<br/>the <em>boundary.</em></h1>
+            <p>Real parcel measurements. Mapped surroundings. An evidence trail you can inspect. TerraScope helps turn land coordinates into clearer, more defensible observations.</p>
+            <div className="li-buttons"><Link className="li-button" to="/parcel-workspace">Start a land investigation <span>↗</span></Link><a className="li-textlink" href="#method">See how it works ↓</a></div>
+            <div className="li-trust"><span>◈ Geometry from your polygon</span><span>◈ OpenStreetMap when available</span><span>◈ SQLite saved cases</span></div>
           </div>
-        </section>
-
-        <section className="section-block" id="features">
-          <div className="page-header">
-            <h1>Powerful Features</h1>
-            <p>Everything you need for comprehensive land analysis</p>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">CHECK</div>
-              <h2>Land Verification Suite</h2>
-            </div>
-            <p>
-              Complete verification tool with three integrated features. Check record consistency across
-              government records, documents, and satellite data. Verify ground truth by analyzing
-              NDVI, weather patterns, and environmental factors. Analyze surrounding infrastructure and POIs
-              to get smart land use recommendations. Use polygon drawing on interactive maps
-              and connect real APIs for live data and AI insights.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Record Consistency Check</strong>
-                  <span>Compare 3 sources + blockchain hashing</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Land Truth Verification</strong>
-                  <span>Multi-factor analysis & compatibility scoring</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Surroundings Recommendation</strong>
-                  <span>Analyze nearby POIs for smart land use</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Interactive Mapping</strong>
-                  <span>Draw polygons and select exact areas</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Real Weather API</strong>
-                  <span>OpenWeather integration for live data</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>AI Insights</strong>
-                  <span>Gemini-powered explanations (optional)</span>
-                </div>
-              </div>
-            </div>
-            <Link to="/verify-land" className="btn-secondary" style={{display: 'inline-block', marginTop: '1rem'}}>
-              Open Verification Suite
-            </Link>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">🌍</div>
-              <h2>Surroundings-Based Land Use Recommendation</h2>
-            </div>
-            <p>
-              Analyze nearby Points of Interest (POIs) from OpenStreetMap to recommend the most suitable land use.
-              Determine whether land is best suited for Agricultural, Residential, Commercial, or Industrial use
-              based on surrounding infrastructure like schools, hospitals, roads, and commercial establishments.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>POI Analysis</strong>
-                  <span>OpenStreetMap Overpass API integration</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Smart Recommendations</strong>
-                  <span>Rule-based engine for land use suggestions</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Risk Assessment</strong>
-                  <span>Evaluate development risks based on surroundings</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>AI Explanations</strong>
-                  <span>Optional Gemini-powered insights</span>
-                </div>
-              </div>
-            </div>
-            <Link to="/surroundings" className="btn-secondary" style={{display: 'inline-block', marginTop: '1rem'}}>
-              Open Surroundings Analysis
-            </Link>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">MAP</div>
-              <h2>Interactive Maps</h2>
-            </div>
-            <p>
-              Draw precise polygons on satellite or street view maps to select land parcels.
-              Our intuitive drawing tools make it easy to mark boundaries and analyze specific
-              areas with pixel-perfect accuracy.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Satellite & Street View</strong>
-                  <span>Switch between map types instantly</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Precise Drawing</strong>
-                  <span>Polygon tools with area calculation</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Edit & Delete</strong>
-                  <span>Modify selections easily</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">NDVI</div>
-              <h2>NDVI Analysis</h2>
-            </div>
-            <p>
-              Get real-time Normalized Difference Vegetation Index scores to assess vegetation
-              health. Perfect for agricultural monitoring, forest management, and environmental
-              assessment.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Real-time Scores</strong>
-                  <span>Instant vegetation health metrics</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Visual Overlay</strong>
-                  <span>NDVI visualization on maps</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Agricultural Insights</strong>
-                  <span>Optimize crop planning</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">RISK</div>
-              <h2>Risk Assessment</h2>
-            </div>
-            <p>
-              Comprehensive flood and drought risk analysis with color-coded indicators. Make
-              informed decisions about land use with detailed risk metrics and historical data.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Flood Risk</strong>
-                  <span>Water level and flood zone analysis</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Drought Risk</strong>
-                  <span>Water scarcity and drought indicators</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Color-coded Alerts</strong>
-                  <span>Quick visual risk assessment</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">SOIL</div>
-              <h2>Soil Health</h2>
-            </div>
-            <p>
-              Detailed soil health metrics and recommendations for optimal land use. Understand
-              soil composition, fertility, and suitability for different agricultural purposes.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Health Scores</strong>
-                  <span>Comprehensive soil quality metrics</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Composition Analysis</strong>
-                  <span>Nutrient and mineral data</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Recommendations</strong>
-                  <span>Optimal crop suggestions</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">CHANGE</div>
-              <h2>Change Detection</h2>
-            </div>
-            <p>
-              Track land use changes over time with historical comparison data. Monitor
-              deforestation, urbanization, agricultural expansion, and environmental changes.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Historical Data</strong>
-                  <span>Compare changes over time</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Trend Analysis</strong>
-                  <span>Identify patterns and changes</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Alerts</strong>
-                  <span>Get notified of significant changes</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="feature-detail">
-            <div className="feature-detail-header">
-              <div className="feature-icon-large">SCORE</div>
-              <h2>Trust Score</h2>
-            </div>
-            <p>
-              AI-generated trust score based on multiple data sources and analysis quality.
-              Understand the reliability and confidence level of each analysis.
-            </p>
-            <div className="feature-benefits">
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Multi-source Data</strong>
-                  <span>Combined satellite and sensor data</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Quality Metrics</strong>
-                  <span>Data accuracy indicators</span>
-                </div>
-              </div>
-              <div className="benefit-item">
-                <span className="benefit-icon">+</span>
-                <div className="benefit-text">
-                  <strong>Confidence Levels</strong>
-                  <span>Reliability scoring system</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="section-block" id="about">
-          <div className="page-header">
-            <h1>About Land Intelligence</h1>
-            <p>Revolutionizing land analysis with AI-powered insights</p>
-          </div>
-
-          <div className="content-section">
-            <h2>Our Mission</h2>
-            <p>
-              Land Intelligence System is designed to democratize access to advanced land analysis
-              tools. Whether you are a farmer planning your next crop, a developer evaluating a
-              site, or an environmental researcher studying land use changes, our platform provides
-              instant, AI-powered insights to help you make informed decisions.
-            </p>
-            <p>
-              We combine satellite imagery, machine learning, and comprehensive data sources to
-              deliver accurate, actionable intelligence about any piece of land on Earth.
-            </p>
-          </div>
-
-          <div className="content-section">
-            <h2>How It Works</h2>
-            <p>
-              Simply select a land parcel on our interactive map by drawing a polygon. Our AI system
-              then analyzes multiple data sources including satellite imagery, weather patterns,
-              soil databases, and historical records to provide comprehensive insights.
-            </p>
-            <p>
-              Within seconds, you receive detailed information about vegetation health (NDVI), flood
-              and drought risks, soil quality, land use changes, and an overall trust score
-              indicating the reliability of the analysis.
-            </p>
-          </div>
-
-          <div className="content-section">
-            <h2>Technology Stack</h2>
-            <p>Built with modern web technologies for performance and reliability:</p>
-            <div className="tech-stack">
-              <div className="tech-item">
-                <strong>React</strong>
-                <span>Frontend Framework</span>
-              </div>
-              <div className="tech-item">
-                <strong>Leaflet</strong>
-                <span>Interactive Maps</span>
-              </div>
-              <div className="tech-item">
-                <strong>AI/ML</strong>
-                <span>Analysis Engine</span>
-              </div>
-              <div className="tech-item">
-                <strong>Satellite Data</strong>
-                <span>Imagery Sources</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="content-section">
-            <h2>Use Cases</h2>
-            <p><strong>Agriculture:</strong> Optimize crop planning, monitor field health, and assess soil quality.</p>
-            <p><strong>Real Estate:</strong> Evaluate properties, assess environmental risks, and understand land value.</p>
-            <p><strong>Environmental Research:</strong> Track deforestation, monitor ecosystem changes, and study land use patterns.</p>
-            <p><strong>Urban Planning:</strong> Analyze development sites, assess infrastructure needs, and plan sustainable growth.</p>
-          </div>
-        </section>
-      </main>
-
-      <footer>
-        <div className="footer-content">
-          <div className="footer-links">
-            <a href="#top">Home</a>
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <Link to="/dashboard">Dashboard</Link>
-          </div>
-          <div className="footer-copyright">
-            <p>&copy; 2026 Land Intelligence System. Built for Hackathon.</p>
+          <div className="li-visual" aria-label="Illustration of a selected land plot and source markers">
+            <div className="li-map-grid"/><div className="li-parcel"><span>SUBJECT PARCEL</span><b>4 BOUNDARY VERTICES</b></div>
+            <div className="li-point p1">●</div><div className="li-point p2">●</div><div className="li-point p3">●</div><div className="li-point p4">●</div>
+            <div className="li-overlay o1"><small>AREA & PERIMETER</small><b>Calculated from vertices</b><span>Not a legal survey</span></div>
+            <div className="li-overlay o2"><small>SOURCE QUALITY</small><b>Explicit & traceable</b><span>No invented live data</span></div>
+            <div className="li-visual-note">CONCEPTUAL INTERFACE ILLUSTRATION · NO REAL PARCEL DISPLAYED</div>
           </div>
         </div>
-      </footer>
+        <section className="li-band" aria-label="Product assurances"><span><b>01</b> Measured, not guessed</span><span><b>02</b> Real input, transparent methods</span><span><b>03</b> Research-ready exports</span></section>
+        <section className="li-section" id="features"><div className="li-section-head"><div className="li-eyebrow">WORKSPACE MODULES</div><h2>Designed for real questions.</h2><p>Core features have concrete inputs, server-side calculations, persistent records and inspectable results.</p></div><div className="li-grid">{modules.map(m=><Link to={m.link} className="li-module" key={m.n}><div className="li-module-head"><span>{m.n} / MODULE</span><span className={m.status==="Experimental"?"li-tag beta":"li-tag"}>{m.status}</span></div><h3>{m.title}</h3><p>{m.desc}</p><strong>Explore module <span>↗</span></strong></Link>)}</div></section>
+        <section className="li-process" id="method"><div><div className="li-eyebrow">HOW A CASE IS BUILT</div><h2>Four steps.<br/>Every result explained.</h2><p>Instead of providing an unexplained property "trust score", TerraScope makes the calculation, source status and uncertainty visible.</p><Link to="/parcel-workspace" className="li-button">Open parcel workspace →</Link></div><div className="li-steps">{[['01','Draw or import','Select vertices on the map, type coordinates, or import GeoJSON.'],['02','Validate the parcel','The backend checks geography, overlapping edges and area constraints.'],['03','Check mapped context','Optional live OpenStreetMap queries identify nearby mapped facilities.'],['04','Save and explain','Store the case in SQLite, review its source statement and export the geometry.']].map(([n,h,d])=><div key={n}><span>{n}</span><div><h3>{h}</h3><p>{d}</p></div></div>)}</div></section>
+        <section className="li-limits" id="transparency"><div className="li-eyebrow">SOURCE TRANSPARENCY</div><h2>We don't call missing data a zero.</h2><p>If OpenStreetMap is temporarily unavailable, TerraScope reports that status. It does not invent schools, hospitals, safety levels or future market values. Area and perimeter are estimates, not government-certified boundaries.</p><div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap attribution ↗</a><Link to="/parcel-workspace">View methodology in workspace ↗</Link></div></section>
+      </main>
+      <footer className="li-footer"><b>◈ LANDINSPECTOR</b><span>TerraScope · An evidence-first academic project</span><a href="https://github.com/Divyankseervi/landinspector" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
     </div>
   );
 }
 
-/* ===========================
-   Dashboard Component
-=========================== */
 function Dashboard() {
   const [selectedLand, setSelectedLand] = useState(null);
   const [insights, setInsights] = useState(null);
