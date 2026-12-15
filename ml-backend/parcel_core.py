@@ -88,6 +88,10 @@ def describe_parcel(coordinates):
     perimeter=sum(haversine_m(ring[i],ring[(i+1)%len(ring)]) for i in range(len(ring)))
     if area>150_000_000:
         raise ParcelError("Parcel exceeds the maximum supported area of 150 km².")
+    edges=[haversine_m(ring[i],ring[(i+1)%len(ring)]) for i in range(len(ring))]
+    width=max(p[0] for p in xy)-min(p[0] for p in xy)
+    height=max(p[1] for p in xy)-min(p[1] for p in xy)
+    compactness=4*math.pi*area/(perimeter**2)
     closed=[[lon,lat] for lat,lon in ring];closed.append(closed[0])
     return {
         "centroid":{"lat":round(center_lat,7),"lon":round(center_lon,7)},
@@ -97,6 +101,7 @@ def describe_parcel(coordinates):
         "perimeter_m":round(perimeter,2),
         "geojson":{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[closed]}},
         "boundary_points":len(ring),
+        "shape_metrics":{"compactness":round(min(1,compactness),4),"east_west_m":round(width,2),"north_south_m":round(height,2),"longest_edge_m":round(max(edges),2),"shortest_edge_m":round(min(edges),2),"edge_lengths_m":[round(e,2) for e in edges],"bounding_box_fill_pct":round(100*area/(width*height),2)},
         "method":"Local equirectangular area approximation; haversine perimeter.",
         "limitations":["Approximate measurements only. Not a legal survey or title verification.",
                        "Centroid is the arithmetic mean of boundary vertices, not the area-weighted centroid."]
