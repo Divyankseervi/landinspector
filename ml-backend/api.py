@@ -43,3 +43,26 @@ def legacy_fixed_image_analysis_retired():
         "The older image-analysis endpoint used fixed test.jpg, old.jpg and new.jpg files "
         "rather than imagery for the selected parcel. It has been retired to prevent "
         "misleading results. Use POST /api/parcel/analyze with actual polygon coordinates."))
+
+# The Docker build places a real Vite bundle here. Serve it from the same host
+# as the API so no hardcoded localhost endpoint is needed in production.
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+DIST=ROOT/"frontend"/"dist"
+if DIST.exists() and (DIST/"index.html").exists():
+    if (DIST/"assets").exists():
+        app.mount("/assets",StaticFiles(directory=DIST/"assets"),name="frontend-assets")
+
+    @app.get("/favicon.svg",include_in_schema=False)
+    def favicon():
+        path=DIST/"favicon.svg"
+        if not path.exists():
+            raise HTTPException(status_code=404,detail="Not found")
+        return FileResponse(path,media_type="image/svg+xml")
+
+    @app.get("/{path:path}",include_in_schema=False)
+    def frontend_app(path:str):
+        if path.startswith(("api/","assets/")):
+            raise HTTPException(status_code=404,detail="Route not found")
+        # React-router handles actual page paths client-side.
+        return FileResponse(DIST/"index.html",media_type="text/html")
