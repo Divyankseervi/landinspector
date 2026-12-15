@@ -1,124 +1,68 @@
-from fastapi import FastAPI, Response
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+"""LandInspector API entry point.
+
+Primary /api/parcel endpoints use real polygon input, optional OSM lookups and
+SQLite saved cases. The former fixed-image /analyze endpoint is retired rather
+than returning predictions from unrelated sample pictures.
+"""
 from pathlib import Path
+import os
 import sys
-from classification.land_classifier import classify_land
-from change_detection.change_detector import detect_change
-from suitability.scoring import calculate_suitability
-from satellite_data.pipeline import get_land_data
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI()
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parent
+for folder in (HERE,ROOT,ROOT/"Safety"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0,str(folder))
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-SAFETY_DIR = BASE_DIR / "Safety"
-for path in (BASE_DIR, SAFETY_DIR):
-    path_str = str(path)
-    if path_str not in sys.path:
-        sys.path.append(path_str)
+from parcel_service import router as parcel_router
 
+app=FastAPI(title="LandInspector TerraScope API",version="2.0.0")
+app.include_router(parcel_router)
+
+# Preserve the existing analytical modules when their dependencies are installed.
 from Safety.main import router as safety_router
-app.include_router(safety_router)
-
 from surroundings.main import router as surroundings_router
+app.include_router(safety_router)
 app.include_router(surroundings_router)
 
-ALLOWED_ORIGINS = {
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:3001",
-    "http://127.0.0.1:3001",
-    "http://localhost:3002",
-    "http://127.0.0.1:3002",
-    "http://localhost:3003",
-    "http://127.0.0.1:3003",
-}
+default_origins="http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+origins=[x.strip() for x in os.getenv("LANDINSPECTOR_ALLOWED_ORIGINS",default_origins).split(",") if x.strip()]
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,
+                   allow_methods=["GET","POST","DELETE"],allow_headers=["Content-Type","Authorization"])
 
-TEMP_ALLOW_ALL = False
+@app.get("/health")
+def health():
+    return {"ok":True,"name":"LandInspector TerraScope","evidence_engine":"real boundary geometry",
+            "demo_data":False,"external_data":"optional, may be unavailable"}
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"] if TEMP_ALLOW_ALL else sorted(ALLOWED_ORIGINS),
-    allow_credentials=False if TEMP_ALLOW_ALL else True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.post("/analyze",status_code=410)
+def legacy_fixed_image_analysis_retired():
+    raise HTTPException(status_code=410,detail=(
+        "The older image-analysis endpoint used fixed test.jpg, old.jpg and new.jpg files "
+        "rather than imagery for the selected parcel. It has been retired to prevent "
+        "misleading results. Use POST /api/parcel/analyze with actual polygon coordinates."))
 
-@app.middleware("http")
-async def add_cors_headers(request, call_next):
-    if request.method == "OPTIONS":
-        response = Response(status_code=204)
-    else:
-        response = await call_next(request)
+# The Docker build places a real Vite bundle here. Serve it from the same host
+# as the API so no hardcoded localhost endpoint is needed in production.
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+DIST=ROOT/"frontend"/"dist"
+if DIST.exists() and (DIST/"index.html").exists():
+    if (DIST/"assets").exists():
+        app.mount("/assets",StaticFiles(directory=DIST/"assets"),name="frontend-assets")
 
-    origin = request.headers.get("origin")
-    if TEMP_ALLOW_ALL:
-        response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "content-type, authorization"
-    elif origin in ALLOWED_ORIGINS:
-        response.headers["Access-Control-Allow-Origin"] = origin
-        response.headers["Vary"] = "Origin"
-        response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "content-type, authorization"
+    @app.get("/favicon.svg",include_in_schema=False)
+    def favicon():
+        path=DIST/"favicon.svg"
+        if not path.exists():
+            raise HTTPException(status_code=404,detail="Not found")
+        return FileResponse(path,media_type="image/svg+xml")
 
-    return response
-
-class PolygonRequest(BaseModel):
-    coordinates: list   # list of lat/lng pairs
-
-
-def _centroid(coords):
-    if not coords:
-        return None
-    lat_sum = 0.0
-    lon_sum = 0.0
-    count = 0
-    for pair in coords:
-        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
-            continue
-        lat, lon = pair[0], pair[1]
-        if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
-            lat_sum += lat
-            lon_sum += lon
-            count += 1
-    if count == 0:
-        return None
-    return (lat_sum / count, lon_sum / count)
-
-
-@app.post("/analyze")
-def analyze_land(request: PolygonRequest):
-
-    # For now we are not cropping yet
-    # Just running on test.jpg
-
-    land = classify_land("test.jpg")
-    change = detect_change("old.jpg", "new.jpg")
-    suitability = calculate_suitability("test.jpg")
-
-    imagery = {
-        "old_image_url": None,
-        "new_image_url": None,
-        "ndvi_url": None,
-    }
-    centroid = _centroid(request.coordinates)
-    if centroid:
-        try:
-            land_data = get_land_data(centroid[0], centroid[1])
-            imagery = {
-                "old_image_url": land_data.get("old_image"),
-                "new_image_url": land_data.get("new_image"),
-                "ndvi_url": land_data.get("ndvi"),
-            }
-        except Exception:
-            pass
-
-    return {
-        "land_classification": land,
-        "change_detection": change,
-        "suitability": suitability,
-        "polygon_received": request.coordinates,
-        **imagery,
-    }
+    @app.get("/{path:path}",include_in_schema=False)
+    def frontend_app(path:str):
+        if path.startswith(("api/","assets/")):
+            raise HTTPException(status_code=404,detail="Route not found")
+        # React-router handles actual page paths client-side.
+        return FileResponse(DIST/"index.html",media_type="text/html")
