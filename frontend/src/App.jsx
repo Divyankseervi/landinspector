@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import MapSelector from "./components/MapSelector";
+import ParcelWorkspace from "./components/ParcelWorkspace";
 import InsightsPanel from "./components/InsightsPanel";
 import AnalyzeButton from "./components/AnalyzeButton";
 import VerifyLandUnified from "./components/VerifyLandUnified";
@@ -29,19 +30,21 @@ function Landing() {
             <a href="#top">Home</a>
             <a href="#features">Features</a>
             <a href="#about">About</a>
+            <Link to="/parcel-workspace" className="btn-primary">Parcel Evidence Workspace</Link>
             <Link to="/verify-land" className="btn-secondary">Verify Land & Check</Link>
             <Link to="/surroundings" className="btn-secondary">Surroundings Analysis</Link>
             <Link to="/roi-analysis" className="btn-secondary">ROI Analysis</Link>
             <Link to="/safety-quick" className="btn-secondary">Quick Safety Check</Link>
-            <Link to="/dashboard" className="btn-primary">Start Analyzing</Link>
+            <Link to="/parcel-workspace" className="btn-primary">Open TerraScope Workspace</Link>
           </div>
         </nav>
       </header>
 
       <main className="landing-main">
         <section className="page-header">
-          <h1>Land Intelligence System</h1>
-          <p>AI-Powered Land Analysis Dashboard</p>
+          <h1>LandInspector TerraScope</h1>
+          <p>Real parcel geometry, mapped context and saved investigations.</p>
+          <p style={{maxWidth:"850px",margin:"16px auto",fontSize:"14px",color:"#5a7267"}}>NEW: The TerraScope workspace produces real geometric measurements from your own polygon. Nearby observations are requested from OpenStreetMap and clearly marked unavailable if the source cannot be reached. Other legacy prediction modules remain experimental.</p>
           <div className="hero-actions">
             <Link to="/dashboard" className="btn-primary">Start Analyzing</Link>
             <Link to="/roi-analysis" className="btn-secondary">ROI Analysis</Link>
@@ -837,6 +840,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/parcel-workspace" element={<ParcelWorkspace />} />
       <Route path="/verify-land" element={<VerifyLandUnified />} />
       <Route path="/surroundings" element={<SurroundingsAnalysis />} />
       <Route path="/roi-analysis" element={<RoiAnalysis />} />
