@@ -47,7 +47,7 @@ function Dossier({report}){
       <div><span>MAPPED FACILITIES</span><b>{report.facility_count??"N/A"}</b></div>
     </div>
     <div className="ts-coordinate"><b>Computed centre</b> <span>{g.centroid?.lat?.toFixed(6)}, {g.centroid?.lon?.toFixed(6)}</span></div>
-    <h4>Nearby mapped features</h4>
+    {g.shape_metrics&&<><h4>Boundary intelligence</h4><div className="ts-metrics">{[["Compactness (0–1)",g.shape_metrics.compactness],["Bounding box fill (%)",g.shape_metrics.bounding_box_fill_pct],["East–west span (m)",g.shape_metrics.east_west_m],["North–south span (m)",g.shape_metrics.north_south_m]].map(([label,value])=><div key={label}><span>{label}</span><b>{num(value)}</b></div>)}</div><h4>Boundary edge schedule</h4><div className="ts-scroll"><table><thead><tr><th>Edge</th><th>Length</th></tr></thead><tbody>{g.shape_metrics.edge_lengths_m.map((v,i)=><tr key={i}><td>Vertex {i+1} → {(i+1)%g.boundary_points+1}</td><td>{num(v)} m</td></tr>)}</tbody></table></div><p className="ts-help">Compactness is 4πA/P²; it describes shape, not development suitability. Dimensions are approximate projected spans.</p></>}<h4>Nearby mapped features</h4>
     <p className="ts-help">Crowdsourced OpenStreetMap observations within {report.radius_m||"—"} m of the vertex-average centre. Counts are not complete coverage and do not prove safety, suitability or legal ownership.</p>
     {report.external_data_status==="unavailable"?<div className="ts-alert">{report.external_data_warning||"External source unavailable."}</div>:
       report.external_data_status==="not_requested"?<div className="ts-empty slim">The external data lookup was switched off. No nearby facility counts are inferred.</div>:
