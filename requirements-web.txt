@@ -1,0 +1,6 @@
+# Web/API runtime only. The optional experimental CV modules have separate requirements.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2,<3
+requests>=2.31,<3
+httpx>=0.27,<1
