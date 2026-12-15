@@ -12,6 +12,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import request as urlrequest
+from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -58,7 +59,7 @@ def nearby_osm(lat,lon,radius):
     errors=[]
     for endpoint in OSM_ENDPOINTS:
         try:
-            data=urlrequest.urlencode({"data":query}).encode("utf-8")
+            data=urlencode({"data":query}).encode("utf-8")
             req=urlrequest.Request(endpoint,data=data,headers={"User-Agent":"LandInspector-TerraScope/1.0 academic parcel assessment","Content-Type":"application/x-www-form-urlencoded"})
             with urlrequest.urlopen(req,timeout=18) as resp:
                 payload=json.loads(resp.read(2_000_000).decode("utf-8"))
