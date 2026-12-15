@@ -25,11 +25,11 @@ export default function LandVerificationForm({ onSubmit, isLoading, mapMode = fa
     e.preventDefault();
 
     // Convert array coordinates to lat/lon object
-    let coordinates = { latitude: 13.0827, longitude: 80.2707 };
+    let coordinates = null;
     if (selectedLand?.coordinates) {
       const coords = selectedLand.coordinates;
       if (Array.isArray(coords) && coords.length > 0) {
-        coordinates = { latitude: coords[0][0], longitude: coords[0][1] };
+        coordinates = { latitude: coords.reduce((sum,v)=>sum+v[0],0)/coords.length, longitude: coords.reduce((sum,v)=>sum+v[1],0)/coords.length };
       }
     }
 
@@ -182,7 +182,7 @@ export default function LandVerificationForm({ onSubmit, isLoading, mapMode = fa
         </p>
       </div>
 
-      {/* Submit Button */}
+      {mapMode&&!selectedLand&&<p role="status" className="text-sm text-blue-800 mb-3">Draw a polygon or choose Use Coordinates and apply a point to enable analysis.</p>}
       <button
         type="submit"
         disabled={isLoading || (mapMode && !selectedLand)}

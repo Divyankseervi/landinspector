@@ -1,3 +1,4 @@
+import {scan,inspect} from './context.js'
 import Reader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js'
 import Writer from 'jsts/org/locationtech/jts/io/GeoJSONWriter.js'
 import BufferOp from 'jsts/org/locationtech/jts/operation/buffer/BufferOp.js'
@@ -64,18 +65,12 @@ async function analyse({coordinates,include_osm,radius_m}){
   const report={geometry,created_at:new Date().toISOString(),facilities:[],facility_count:null,
     radius_m:include_osm?radius_m:null,external_data_status:'not_requested',method:'Local equirectangular area, haversine edge lengths. Approximate only.'}
   if(include_osm)try{
-    const query='[out:json][timeout:10];nwr(around:'+radius_m+','+lat+','+lon+')["amenity"~"^(school|college|hospital|clinic|pharmacy|bank|police|fuel)$"];out center 150;'
-    const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(14000)})
-    if(!response.ok)throw Error()
-    const data=await response.json()
-    if(data.remark||!Array.isArray(data.elements))throw Error()
-    report.facilities=data.elements.map(e=>{
-      const c=e.center||e
-      return {id:e.type+'/'+e.id,name:e.tags.name||'Unnamed',category:e.tags.amenity,distance_m:round(metres([lat,lon],[c.lat,c.lon]))}
-    }).filter(e=>e.distance_m<=radius_m).sort((a,b)=>a.distance_m-b.distance_m)
+    const data=await scan(lat,lon,radius_m)
+    report.radius_m=data.partial||radius_m
+    report.facilities=inspect(data.elements,lat,lon,report.radius_m).map(x=>({id:x.id,name:x.name,category:x.kind,distance_m:x.distance}))
     report.facility_count=report.facilities.length
     report.external_data_status='available'
-    report.source='OpenStreetMap contributors via Overpass, up to 150 results'
+    report.source=data.partial?'OpenStreetMap contributors, limited fallback coverage '+data.partial+' m':'OpenStreetMap contributors via Overpass, up to 1200 results'
   }catch{report.external_data_status='unavailable';report.external_data_warning='Overpass unavailable. Geometry is still valid.'}
   return report
 }

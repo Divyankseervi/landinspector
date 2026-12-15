@@ -208,7 +208,7 @@ export function compareDetectedVsDeclared(declaredUse, detectedUse) {
 export async function performLandVerification(verificationData) {
   const {
     declaredUse,
-    coordinates = { latitude: 13.0827, longitude: 80.2707 },
+    coordinates = null,
     ndvi = 0.5,
     weatherData = {},
   } = verificationData;
@@ -231,11 +231,7 @@ export async function performLandVerification(verificationData) {
       : "Low";
 
   // Ensure coordinates have the right structure
-  const normalizedCoordinates = {
-    latitude: coordinates.latitude || 13.0827,
-    longitude: coordinates.longitude || 80.2707,
-  };
-
+  const normalizedCoordinates = coordinates;
   return {
     declaredUse,
     detectedUse,

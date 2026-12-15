@@ -10,17 +10,17 @@ import { performLandVerification } from "../api/landVerificationDetection";
 import { fetchWeatherData, analyzeWeatherForLand } from "../api/weatherService";
 import { config } from "../config";
 
-export default function VerifyLandUnified() {
+export default function VerifyLandUnified({initialMode="consistency"}) {
   // Initialize API from config (fixed keys)
   useEffect(() => {
     // API keys are now loaded from config.js
     // No need to ask user for API keys
   }, []);
   // Feature mode
-  const [mode, setMode] = useState("consistency"); // "consistency" or "verification"
+  const [mode, setMode] = useState(initialMode); // "consistency" or "verification"
 
   // Map state
-  const [selectedLand, setSelectedLand] = useState(null);
+  const [selectedLand, setSelectedLand] = useState(()=>{try{const coordinates=JSON.parse(sessionStorage.getItem('terravo.draft')||'[]');return coordinates.length?{coordinates}:null}catch{return null}});
   const [isSatellite, setIsSatellite] = useState(false);
   const [showNDVI, setShowNDVI] = useState(false);
   const [useCoordinates, setUseCoordinates] = useState(false);
@@ -37,7 +37,7 @@ export default function VerifyLandUnified() {
     setError(null);
 
     try {
-      const data = await performConsistencyCheck(checkData);
+      const data = await performConsistencyCheck({...checkData,polygonCoordinates:selectedLand?.coordinates||[]});
       setConsistencyResult(data);
     } catch (err) {
       setError(err?.message || "Analysis failed");
@@ -59,10 +59,10 @@ export default function VerifyLandUnified() {
             verificationData.coordinates.latitude,
             verificationData.coordinates.longitude
           );
-          weatherData = {
-            temperature: realWeather.temperature || weatherData.temperature,
-            humidity: realWeather.humidity || weatherData.humidity,
-            rainfall: realWeather.rainfall || weatherData.rainfall,
+          if(realWeather?.source==='OpenWeather API') weatherData = {
+            temperature: realWeather.temperature ?? weatherData.temperature,
+            humidity: realWeather.humidity ?? weatherData.humidity,
+            rainfall: realWeather.rainfall ?? weatherData.rainfall,
             soilType: weatherData.soilType,
           };
         } catch (weatherErr) {
@@ -86,7 +86,7 @@ export default function VerifyLandUnified() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      {/* Header */}
+      <div style={{background:'#fff1ce',padding:'14px 5%',color:'#503a0d'}}>Original verification lab · Sample survey records and rule-based soil, vegetation and land-use estimates. A snapshot is a local hash only. Confirm records with the issuing authority. <Link to="/parcel-workspace?view=imagery">Calculate NDVI →</Link></div>
       <header className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -178,14 +178,14 @@ export default function VerifyLandUnified() {
             </div>
             <button
               onClick={() => {
-                if (manualCoordinates.latitude && manualCoordinates.longitude) {
+                if (manualCoordinates.latitude && manualCoordinates.longitude && Math.abs(+manualCoordinates.latitude)<=90 && Math.abs(+manualCoordinates.longitude)<=180) {
                   setSelectedLand({
                     coordinates: [[parseFloat(manualCoordinates.latitude), parseFloat(manualCoordinates.longitude)]],
                     centroid: { lat: parseFloat(manualCoordinates.latitude), lon: parseFloat(manualCoordinates.longitude) }
                   });
                   setError(null);
                 } else {
-                  setError('Please enter both latitude and longitude');
+                  setError('Enter valid latitude and longitude');
                 }
               }}
               className="mt-3 w-full px-4 py-2 bg-indigo-500 text-white rounded font-medium hover:bg-indigo-600 transition"

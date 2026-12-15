@@ -1,3 +1,5 @@
+import Original from "./Original"
+import {Navigate} from "react-router-dom"
 import Atlas from "./Atlas";
 import { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
@@ -436,11 +438,15 @@ function SafetyQuickCheck() {
 export default function App() {
   if(import.meta.env.VITE_FIELD_MODE==="local")return <Routes>
     <Route path="/parcel-workspace" element={<ParcelWorkspace/>}/>
+    <Route path="/original" element={<Original/>}/>
+    <Route path="/classic" element={<Landing/>}/>
+    {Object.entries({'/dashboard':'explore','/safety':'safety','/safety-quick':'safety','/surroundings':'nearby','/roi-analysis':'roi'}).map(([path,id])=><Route key={path} path={path} element={<Navigate replace to={'/parcel-workspace?view='+id}/>}/>)}
+    {['/verify-land','/consistency-check','/land-verification'].map(path=><Route path={path} key={path} element={<VerifyLandUnified key={path} initialMode={path==='/land-verification'?'verification':'consistency'}/>}/>)}
     <Route path="*" element={<Atlas/>}/>
   </Routes>
   return (
     <Routes>
-      <Route path="/" element={<Atlas />} />
+      <Route path="/" element={<Atlas />} /><Route path="/original" element={<Original/>}/>
       <Route path="/classic" element={<Landing />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/parcel-workspace" element={<ParcelWorkspace />} />

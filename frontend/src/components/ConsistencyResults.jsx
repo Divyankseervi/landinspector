@@ -92,10 +92,10 @@ export default function ConsistencyResults({ result, isLoading }) {
           </p>
         </div>
 
-        {/* Government Record Use */}
+        {/* Sample Record Use */}
         <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
           <p className="text-xs text-purple-600 font-semibold uppercase">
-            Government Record Use
+            Sample Record Use
           </p>
           <p className="text-lg font-bold text-purple-700 mt-1">
             {result.govUse}
@@ -154,14 +154,14 @@ export default function ConsistencyResults({ result, isLoading }) {
       {result.snapshot && (
         <div className="p-3 bg-gray-50 border border-gray-300 rounded-lg mt-4">
           <p className="text-xs font-semibold text-gray-700 mb-2 uppercase">
-            Integrity Hash (Blockchain Snapshot)
+            Local integrity hash (SHA-256)
           </p>
           <p className="text-xs text-gray-600 font-mono break-all">
             {result.snapshot.hash}
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            This hash ensures the integrity and authenticity of this consistency check
-            record.
+            This digest can be compared with a saved copy of the check
+            record. It does not authenticate a title.
           </p>
         </div>
       )}

@@ -51,7 +51,7 @@ function LayerToggle({ isSatellite, onToggle, showNDVI, onNDVIToggle }) {
               : 'bg-white/95 backdrop-blur-sm text-surface-900 border-surface-200 hover:shadow-card-hover'
           }`}
         >
-          🌿 NDVI Overlay
+          🌿 Green tint (visual only)
         </button>
       )}
     </div>
@@ -113,6 +113,12 @@ function DrawControl({ drawnItemsRef, onLandSelect }) {
       }
     });
 
+    map.on(L.Draw.Event.EDITED, (e) => {
+      e.layers.eachLayer(layer=>{
+        const coords=layer.getLatLngs()[0].map(p=>[p.lat,p.lng])
+        onLandSelect({coordinates:coords,centroid:calculateCentroid([coords])})
+      })
+    })
     map.on(L.Draw.Event.DELETED, () => {
       onLandSelect(null);
     });
@@ -126,6 +132,19 @@ function DrawControl({ drawnItemsRef, onLandSelect }) {
   return null;
 }
 
+function Focus({selectedLand}){
+ const map=useMap()
+ useEffect(()=>{
+ const pts=selectedLand?.coordinates
+ if(!pts?.length)return
+ if(pts.length===1)map.setView(pts[0],16)
+ else map.fitBounds(pts,{maxZoom:18,padding:[15,15]})
+ const layer=pts.length===1?L.circleMarker(pts[0]):L.polygon(pts,{interactive:false,fill:false,dashArray:"5 5"})
+ layer.addTo(map)
+ return ()=>{layer.remove()}
+ },[map,selectedLand])
+ return null
+}
 function MapContent({ isSatellite, showNDVI, drawnItemsRef, onLandSelect, selectedLand, isAnalyzing }) {
   return (
     <>
@@ -167,7 +186,7 @@ export default function MapSelector({
         className="w-full h-full"
         whenCreated={() => setMapReady(true)}
       >
-        <MapContent
+        <Focus selectedLand={selectedLand}/><MapContent
           isSatellite={isSatellite}
           showNDVI={showNDVI}
           drawnItemsRef={drawnItemsRef}

@@ -2,6 +2,8 @@
 
 [Launch Terravo](https://terravo-landinspector.harmoniousbarn128.chatgpt.site) · [Editable Figma study](https://www.figma.com/design/zbYjRqfngEhY8SHoB60ZWv)
 
+[First version feature review and service limits](docs/first-version.md) · [Nearby places](https://terravo-landinspector.harmoniousbarn128.chatgpt.site/#/surroundings) · [Safety check](https://terravo-landinspector.harmoniousbarn128.chatgpt.site/#/safety-quick)
+
 The public edition runs in the browser. Draw or import a simple polygon, measure edges, compare nine setbacks, and save two revisions to see their intersection, symmetric difference and intersection-over-union. The landing example is fictional. The map requests tiles from OpenStreetMap. If you opt in to a nearby search, the browser sends the centre and radius to Overpass. Clearing site data removes saved cases. Download evidence first.
 
 To reproduce the public edition, run the following inside frontend with Node 22 or later.
