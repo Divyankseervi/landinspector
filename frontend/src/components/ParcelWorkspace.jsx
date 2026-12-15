@@ -4,6 +4,22 @@ import { Link } from "react-router-dom";
 import { CircleMarker, MapContainer, Polygon, Polyline, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "./ParcelWorkspace.css";
 
+import {localCall,compare} from '../field'
+import {useSearchParams} from 'react-router-dom'
+const local=import.meta.env.VITE_FIELD_MODE==='local'
+function Overlap({cases}){
+  try{
+    const [a,b]=cases.map(c=>c.coordinates)
+    const {shared,unique,similarity}=compare(a,b)
+    const points=[...a,...b],xs=points.map(p=>p[1]),ys=points.map(p=>p[0])
+    const x=Math.min(...xs),y=Math.max(...ys),scale=Math.cos(y*Math.PI/180)
+    const k=200/Math.max((Math.max(...xs)-x)*scale,y-Math.min(...ys))
+    const line=arr=>arr.map(([lat,lon])=>[(lon-x)*scale*k+10,(y-lat)*k+10].join(',')).join(' ')
+    return <section><svg className="overlay-plan" viewBox="0 0 220 220" role="img" aria-label="Selected boundaries overlaid at a common scale">{[a,b].map((ring,i)=><polygon key={i} points={line(ring)} fill={i?'#fbb867':'#58f6bc'} fillOpacity=".48" stroke={i?'#fbb867':'#58f6bc'}/>)}</svg>
+    <p>Mint · {cases[0].title} / Gold · {cases[1].title}</p>
+    <h3>{similarity}% overlap</h3><p>{num(shared)} m² shared · {num(unique)} m² in only one outline. Percentage uses intersection divided by union.</p></section>
+  }catch{return <p>These boundaries cannot be overlaid.</p>}
+}
 const API="/api/parcel";
 const initial=[12.9692,79.1559];
 const num=v=>typeof v==="number"?v.toLocaleString("en-IN",{maximumFractionDigits:2}):"—";
@@ -11,6 +27,7 @@ const nowTime=iso=>{try{return new Date(iso).toLocaleString("en-IN")}catch{retur
 const geoUrl="https://www.openstreetmap.org/copyright";
 
 async function call(path,{method="GET",body,token}={}){
+  if(local)return localCall(path,{method,body});
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),47000);
   try{
@@ -65,10 +82,10 @@ export default function ParcelWorkspace(){
   const [lat,setLat]=useState("");const [lon,setLon]=useState("");
   const [title,setTitle]=useState("Untitled land parcel");
   const [token,setToken]=useState(()=>sessionStorage.getItem("landinspector-token")||"");
-  const [radius,setRadius]=useState(1200);const [useOsm,setUseOsm]=useState(true);
+  const [radius,setRadius]=useState(1200);const [useOsm,setUseOsm]=useState(false);
   const [report,setReport]=useState(null);const [cases,setCases]=useState([]);
   const [selected,setSelected]=useState([]);
-  const [tab,setTab]=useState("explore");
+  const [params]=useSearchParams(); const [tab,setTab]=useState(["cases","lab","method"].includes(params.get("view"))?params.get("view"):"explore");
   const [loading,setLoading]=useState("");const [error,setError]=useState("");
   const polygon=useMemo(()=>points.length>=3?points:[],[points]);
   const appendPoint=p=>{setPoints(v=>[...v,p]);setReport(null)};
@@ -103,14 +120,14 @@ export default function ParcelWorkspace(){
   const comparing=cases.filter(c=>selected.includes(c.id));
   return <div className="ts-app">
     <aside className="ts-sidebar">
-      <Link to="/" className="ts-brand"><span className="ts-brand-icon">◈</span><span>LAND<span className="ts-mint">INSPECTOR</span><small>TERRAVO / TERRASCOPE</small></span></Link>
+      <Link to="/" className="ts-brand"><span className="ts-brand-icon">◈</span><span>TERRA<span className="ts-mint">VO</span><small>LANDINSPECTOR</small></span></Link>
       <span className="ts-sidebar-label">PARCEL INTELLIGENCE</span>
       <nav aria-label="Workspace"><button className={tab==="explore"?"active":""} onClick={()=>setTab("explore")}>⌖ &nbsp; Explore parcel</button><button className={tab==="lab"?"active":""} onClick={()=>setTab("lab")}>◩ &nbsp; Setback lab</button><button className={tab==="cases"?"active":""} onClick={()=>setTab("cases")}>▣ &nbsp; Saved cases <span>{cases.length||""}</span></button><button className={tab==="method"?"active":""} onClick={()=>setTab("method")}>◷ &nbsp; Method & sources</button></nav>
-      <div className="ts-side-bottom"><div className="ts-live-dot"/>SOURCE-TRANSPARENT WORKSPACE<p>Maps from OpenStreetMap. Reports from geometry and requested OSM data only. No invented scores.</p><Link to="/dashboard">Legacy dashboard ↗</Link></div>
+      <div className="ts-side-bottom"><div className="ts-live-dot"/>SOURCE-TRANSPARENT WORKSPACE<p>Maps from OpenStreetMap. Reports from geometry and requested OSM data only. No invented scores.</p><Link to="/">Field atlas ↗</Link></div>
     </aside>
     <main className="ts-main">
-      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tab==="lab"?"Setback lab":tab==="explore"?"Know the ground.":tab==="cases"?"Your evidence library.":"Methodology, not magic."}</h1><p>{tab==="lab"?"Compare nine distances from the parcel edge. Select a row to redraw the interior.":tab==="explore"?"Select a polygon. Measure its area. Check mapped surroundings. Save a traceable investigation.":tab==="cases"?"Saved locally in this server's SQLite database, never substituted with generated results.":"Every number has a source, a method and a stated limit."}</p></div><span className="ts-env">● LOCAL OR SELF-HOSTED DATA</span></header>
-      <div className="ts-token"><label>Access token (only if your server requires one) <input type="password" value={token} onChange={e=>setToken(e.target.value)} placeholder="Optional bearer token" autoComplete="off" /></label><span>Stored in this browser tab only. Use HTTPS for remote deployment.</span></div>
+      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tab==="lab"?"Setback lab":tab==="explore"?"Know the ground.":tab==="cases"?"Your evidence library.":"Methodology, not magic."}</h1><p>{tab==="lab"?"Compare nine distances from the parcel edge. Select a row to redraw the interior.":tab==="explore"?"Select a polygon. Measure its area. Check mapped surroundings. Save a traceable investigation.":tab==="cases"?"Reopen a case or select two to compare their boundaries.":"Every number has a source, a method and a stated limit."}</p></div><span className="ts-env">{local?"● SAVED IN THIS BROWSER":"● SERVER STORAGE"}</span></header>
+      {!local&&<div className="ts-token"><label>Access token (only if your server requires one) <input type="password" value={token} onChange={e=>setToken(e.target.value)} placeholder="Optional bearer token" autoComplete="off" /></label><span>Stored in this browser tab only. Use HTTPS for remote deployment.</span></div>}
       {error&&<div className="ts-alert" role="alert"><span>{error}</span><button aria-label="Dismiss error" onClick={()=>setError("")}>×</button></div>}
       {tab==="lab"&&<SetbackLab points={points} token={token} call={call} download={download} edit={()=>setTab("explore")}/>}
       {tab==="explore"&&<div className="ts-layout">
@@ -121,16 +138,16 @@ export default function ParcelWorkspace(){
           <div className="ts-footline">Map tiles require internet. Manual coordinates and area measurement remain available without external lookup.</div>
         </section>
         <section className="ts-right">
-          <div className="ts-config"><div className="ts-kicker">02 / EVIDENCE SETTINGS</div><h2>Investigation</h2><label>Case name<input value={title} maxLength={100} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Survey plot A"/></label><div className="ts-inline"><label>Nearby radius<select value={radius} onChange={e=>setRadius(Number(e.target.value))}><option value={500}>500 metres</option><option value={1200}>1.2 kilometres</option><option value={2000}>2 kilometres</option><option value={3000}>3 kilometres</option></select></label><label className="ts-check"><input type="checkbox" checked={useOsm} onChange={e=>setUseOsm(e.target.checked)}/> Request live OSM features</label></div>
+          <div className="ts-config"><div className="ts-kicker">02 / EVIDENCE SETTINGS</div><h2>Investigation</h2><label>Case name<input value={title} maxLength={100} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Survey plot A"/></label><div className="ts-inline"><label>Nearby radius<select value={radius} onChange={e=>setRadius(Number(e.target.value))}><option value={500}>500 metres</option><option value={1200}>1.2 kilometres</option><option value={2000}>2 kilometres</option><option value={3000}>3 kilometres</option></select></label><label className="ts-check"><input type="checkbox" checked={useOsm} onChange={e=>setUseOsm(e.target.checked)}/> Send centre and radius to Overpass</label></div>
           <div className="ts-actions"><button className="ts-btn primary" disabled={points.length<3||!!loading} onClick={runAnalysis}>{loading==="analysis"?"Checking sources…":"Analyze parcel →"}</button><button className="ts-btn light" disabled={points.length<3||!!loading} onClick={save}>{loading==="save"?"Saving…":"Save case"}</button></div><p className="ts-help">The polygon is validated for crossings, invalid coordinates and area. External OSM queries can time out; missing data is reported explicitly.</p></div>
           <div className="ts-report"><div className="ts-kicker">03 / RESULT</div><Dossier report={report}/></div>
         </section>
       </div>}
       {tab==="cases"&&<div className="ts-library"><div className="ts-section-head"><div><h2>Saved investigations</h2><p>Each record contains the measured polygon, returned external observations and calculation methods.</p></div><button className="ts-btn light" onClick={refreshCases}>↻ Refresh</button></div>{cases.length===0?<div className="ts-empty">No saved cases found. Select and save a parcel from Explore.</div>:<>
         <div className="ts-scroll"><table><thead><tr><th>Compare</th><th>Case</th><th>Saved on</th><th>Area</th><th>Actions</th></tr></thead><tbody>{cases.map(c=><tr key={c.id}><td><input type="checkbox" aria-label={"Compare "+c.title} checked={selected.includes(c.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev.filter(x=>x!==c.id).slice(-1),c.id]:prev.filter(x=>x!==c.id))}/></td><td><b>{c.title}</b><small>{c.id.slice(0,8)}</small></td><td>{nowTime(c.created_at)}</td><td>{formatArea(c.area_m2)}</td><td><div className="ts-actions"><button className="ts-btn quiet" onClick={()=>openCase(c.id)}>Open</button><button className="ts-btn quiet danger" onClick={()=>remove(c.id)}>Delete</button></div></td></tr>)}</tbody></table></div>
-        {comparing.length===2&&<div className="ts-compare"><h3>Area comparison</h3><div className="ts-metrics">{comparing.map(c=><div key={c.id}><span>{c.title}</span><b>{formatArea(c.area_m2)}</b></div>)}<div><span>ABSOLUTE DIFFERENCE</span><b>{formatArea(Math.abs(comparing[0].area_m2-comparing[1].area_m2))}</b></div></div><p>Area alone does not establish suitability or value. Compare the source reports separately.</p></div>}
+        {comparing.length===2&&<div className="ts-compare"><h3>Area comparison</h3><div className="ts-metrics">{comparing.map(c=><div key={c.id}><span>{c.title}</span><b>{formatArea(c.area_m2)}</b></div>)}<div><span>ABSOLUTE DIFFERENCE</span><b>{formatArea(Math.abs(comparing[0].area_m2-comparing[1].area_m2))}</b></div></div><p>Area alone cannot show whether boundaries match.</p>{local&&<Overlap cases={comparing}/>}</div>}
       </>}</div>}
-      {tab==="method"&&<div className="ts-method"><div className="ts-info-grid"><article><span>01</span><h2>Boundary geometry</h2><p>The server receives explicit latitude/longitude vertices. It rejects impossible coordinates, self-intersecting edges and negligible shapes. Area is calculated by the shoelace formula after a local equirectangular projection. Perimeter uses haversine edge lengths.</p></article><article><span>02</span><h2>Mapped facilities</h2><p>On request, the server queries the public OpenStreetMap Overpass API. It reports only returned facilities with straight-line distance and source attribution. Unavailable data is shown as unavailable rather than assumed zero.</p></article><article><span>03</span><h2>Case persistence</h2><p>Cases are stored in SQLite with unique identifiers and UTC timestamps. You can open, compare or delete a case, and export JSON or GeoJSON. An optional server-side bearer token restricts access; enable it before internet-facing use.</p></article><article><span>04</span><h2>Limits & ethics</h2><p>This tool cannot confirm land ownership, cadastral boundaries, zoning permissions, real-time crime risk or future land price. It provides location measurements and crowdsourced contextual evidence, not professional or government certification.</p></article></div><div className="ts-source-link"><a href={geoUrl} target="_blank" rel="noreferrer">OpenStreetMap licensing & attribution ↗</a> <a href="https://wiki.openstreetmap.org/wiki/Overpass_API" target="_blank" rel="noreferrer">Overpass documentation ↗</a> <a href="/health" target="_blank" rel="noreferrer">Backend health ↗</a></div></div>}
+      {tab==="method"&&<div className="ts-method"><div className="ts-info-grid"><article><span>01</span><h2>Boundary geometry</h2><p>The geometry engine checks latitude/longitude vertices. It rejects impossible coordinates, self-intersecting edges and negligible shapes. Area is calculated by the shoelace formula after a local equirectangular projection. Perimeter uses haversine edge lengths.</p></article><article><span>02</span><h2>Mapped facilities</h2><p>On request, the server queries the public OpenStreetMap Overpass API. It reports only returned facilities with straight-line distance and source attribution. Unavailable data is shown as unavailable rather than assumed zero.</p></article><article><span>03</span><h2>Case persistence</h2><p>{local?"Cases stay in this browser. Clearing site data removes them.":"Cases are stored in SQLite."} You can open, compare or delete a case, and export JSON or GeoJSON. Export a copy before clearing your data.</p></article><article><span>04</span><h2>Limits & ethics</h2><p>This tool cannot confirm land ownership, cadastral boundaries, zoning permissions, real-time crime risk or future land price. It provides location measurements and crowdsourced contextual evidence, not professional or government certification.</p></article></div><div className="ts-source-link"><a href={geoUrl} target="_blank" rel="noreferrer">OpenStreetMap licensing & attribution ↗</a> <a href="https://wiki.openstreetmap.org/wiki/Overpass_API" target="_blank" rel="noreferrer">Overpass documentation ↗</a> {!local&&<a href="/health">Backend health ↗</a>}</div></div>}
       <footer className="ts-footer">LANDINSPECTOR / TERRASCOPE — traceable input, explicit sources, reproducible measurements. <Link to="/">Main site</Link></footer>
     </main>
   </div>

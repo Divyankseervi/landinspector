@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import "./SetbackLab.css";
 
 // Fictional two-lobed parcel. No imagery or external lookup required.
-const example = [[0,0],[41,0],[41,16],[62,16],[62,0],[102,0],
+export const example = [[0,0],[41,0],[41,16],[62,16],[62,0],[102,0],
   [106,37],[62,48],[62,24],[41,24],[41,42],[5,38]]
   .map(([x,y])=>[12.97+y/111195,79.15+x/108360]);
 const number = value => value.toLocaleString("en-IN",{maximumFractionDigits:2});
 
-function Plan({base, current}) {
+export function Plan({base, current}) {
   const ring = base.geometry.coordinates[0][0];
   const scale = Math.cos(ring[0][1]*Math.PI/180);
   const project = ([x,y])=>[(x-ring[0][0])*scale*111195,(ring[0][1]-y)*111195];

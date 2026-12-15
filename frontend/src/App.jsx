@@ -1,3 +1,4 @@
+import Atlas from "./Atlas";
 import { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import MapSelector from "./components/MapSelector";
@@ -435,7 +436,8 @@ function SafetyQuickCheck() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<Atlas />} />
+      <Route path="/classic" element={<Landing />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/parcel-workspace" element={<ParcelWorkspace />} />
       <Route path="/verify-land" element={<VerifyLandUnified />} />

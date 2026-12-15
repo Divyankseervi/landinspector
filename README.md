@@ -1,4 +1,22 @@
-# LandInspector TerraScope
+# Terravo · Field Atlas
+
+[Launch Terravo](https://terravo-landinspector.harmoniousbarn128.chatgpt.site) · [Editable Figma study](https://www.figma.com/design/zbYjRqfngEhY8SHoB60ZWv)
+
+The public edition runs in the browser. Draw or import a simple polygon, measure edges, compare nine setbacks, and save two revisions to see their intersection, symmetric difference and intersection-over-union. The landing example is fictional. The map requests tiles from OpenStreetMap. If you opt in to a nearby search, the browser sends the centre and radius to Overpass. Clearing site data removes saved cases. Download evidence first.
+
+To reproduce the public edition, run the following inside frontend with Node 22 or later.
+
+```sh
+npm ci
+node field.test.mjs
+npm run build -- --mode field
+npm run preview
+```
+
+The default development build below uses the Python API and server-side cases. The overlay comparison is available in field mode. The historical dashboard is retained for research and is outside the public workflow.
+
+
+## LandInspector TerraScope
 
 LandInspector TerraScope is an evidence-first parcel inspection prototype. Its primary working feature is the **Parcel Evidence Workspace**: select a polygon on a map (or import GeoJSON), calculate its area and perimeter, optionally query mapped facilities through OpenStreetMap, then save, compare and export parcel investigations. It does not invent risk scores or claim to certify land ownership.
 
