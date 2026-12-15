@@ -86,7 +86,7 @@ export async function localCall(path,{method='GET',body}={}){
   const get=()=>JSON.parse(localStorage.getItem(key)||'[]')
   if(method==='POST'){
     const report=await analyse(body)
-    const item={id:crypto.randomUUID(),title:body.title,coordinates:body.coordinates,created_at:report.created_at,area_m2:report.geometry.area_m2,report}
+    const item={id:crypto.randomUUID(),title:body.title,visit:body.visit,values:body.values,coordinates:body.coordinates,created_at:report.created_at,area_m2:report.geometry.area_m2,report}
     localStorage.setItem(key,JSON.stringify([item,...get()]))
     return item
   }

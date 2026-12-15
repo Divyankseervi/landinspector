@@ -1,3 +1,8 @@
+import Notebook from './Notebook'
+import {blankVisit,blankCosts,readField,estimate} from '../notebook'
+function draft(){
+ try{return JSON.parse(sessionStorage.getItem('terravo.visit')||'{}')||{}}catch{return {}}
+}
 import {Builder,LandTools} from './LandTools'
 import {measure} from '../field'
 import SetbackLab from "./SetbackLab";
@@ -107,21 +112,38 @@ export default function ParcelWorkspace(){
   useEffect(()=>{try{sessionStorage.setItem('terravo.draft',JSON.stringify(points))}catch{}},[points])
   const [mapCenter,setMapCenter]=useState(()=>points.length?points:null);
   const [lat,setLat]=useState("");const [lon,setLon]=useState("");
-  const [title,setTitle]=useState("Untitled land parcel");
+  const [title,setTitle]=useState(()=>draft().title||'Untitled land parcel')
+  const [visit,setVisit]=useState(()=>draft().visit||blankVisit())
+  function resetNotes(){setTitle('Untitled land parcel');setVisit(blankVisit());setValues(blankCosts());setReport(null)}
+  async function restore(e){
+    const file=e.target.files?.[0];e.target.value=''
+    if(!file||loading)return
+    try{
+      if(file.size>500000)throw Error('Field file is too large.')
+      const c=readField(JSON.parse(await file.text()))
+      if(points.length&&!window.confirm('Replace the current draft? Saved cases are unchanged.'))return
+      setPoints(c.coordinates);setTitle(c.title);setVisit(c.visit);setValues(c.values);setReport(null);setMapCenter(c.coordinates)
+      setError('');notify('Field file imported. Save a revision to keep it here.')
+    }catch(err){setError('Could not import file. '+err.message)}
+  }
   const [token,setToken]=useState(()=>local?"":sessionStorage.getItem("landinspector-token")||"");
   const [radius,setRadius]=useState(1200);const [useOsm,setUseOsm]=useState(false);
   const [report,setReport]=useState(null);const [cases,setCases]=useState([]);
   const [selected,setSelected]=useState([]);
   const [params,setParams]=useSearchParams()
-  const tabs={explore:'Explore parcel',lab:'Setback lab',lots:'Divide land',cost:'Cost & fencing',convert:'Area converter',survey:'Survey export',cases:'Saved cases',method:'Method & sources'}
+  const tabs={explore:'Explore parcel',lab:'Setback lab',lots:'Divide land',cost:'Cost & fencing',convert:'Area converter',survey:'Survey export',...(local?{book:'Field notebook'}:{}),cases:'Saved cases',method:'Method & sources'}
   const tab=Object.hasOwn(tabs,params.get('view'))?params.get('view'):'explore'
   const [centre,move]=useState(initial),[tileError,tiles]=useState(false)
-  const [values,setValues]=useState({unit:'ft²',rate:'0',extras:'0',fence:'0',gate:'0'})
+  const [values,setValues]=useState(()=>draft().values||blankCosts())
+  useEffect(()=>{try{sessionStorage.setItem('terravo.visit',JSON.stringify({visit,title,values}))}catch{}},[visit,title,values])
   const [notice,notify]=useState('')
   const [builder,showBuilder]=useState(false)
   function setTab(view){setParams({view});setError('');notify('');window.scrollTo(0,0)}
   function apply(ring){
-    if(loading)return;setPoints(ring);setMapCenter(ring);setReport(null);setError('');showBuilder(false)
+    if(loading)return;
+    if(points.length&&!window.confirm("Replace this draft and its notes with a new plot? Saved revisions will remain."))return false
+    if(points.length)resetNotes()
+    setPoints(ring);setMapCenter(ring);setReport(null);setError('');showBuilder(false)
     notify('Plot created · '+formatArea(measure(ring).area_m2))
   }
   const preview=useMemo(()=>{if(points.length>=3)try{return measure(points)}catch(e){return {error:e.message}}},[points])
@@ -135,12 +157,13 @@ export default function ParcelWorkspace(){
   const body={coordinates:points,include_osm:useOsm,radius_m:radius};
   async function runAnalysis(){notify("");setError("");setLoading("analysis");try{setReport(await call("/analyze",{method:"POST",body,token}));notify("Analysis complete");requestAnimationFrame(()=>document.querySelector(".ts-report")?.scrollIntoView({block:"start"}))}catch(e){setError(e.message)}finally{setLoading("")}}
   async function save(){notify("");setError("");setLoading("save");try{
-    const result=await call("/cases",{method:"POST",body:{...body,title:title.trim()||"Untitled parcel"},token});
+    if(local)estimate(preview,values)
+    const result=await call("/cases",{method:"POST",body:{...body,...(local?{visit,values}:{}),title:title.trim()||"Untitled parcel"},token});
     setReport(result.report);await refreshCases();
-    setError("");notify("Saved "+result.title+" · Open Saved cases to compare.");
+    setError("");window.scrollTo(0,0);notify("Saved "+result.title+" · Open Saved cases to compare.");
   }catch(e){setError(e.message)}finally{setLoading("")}}
   async function remove(id){if(!window.confirm("Delete this saved land case?"))return;setError("");try{await call("/cases/"+id,{method:"DELETE",token});setSelected(v=>v.filter(x=>x!==id));await refreshCases();notify("Case removed")}catch(e){setError(e.message)}}
-  async function openCase(id){setError("");setLoading("load");try{const c=await call("/cases/"+id,{token});setTitle(c.title);setPoints(c.coordinates);setReport(c.report);setMapCenter(c.coordinates);setTab("explore");notify("Opened "+c.title)}catch(e){setError(e.message)}finally{setLoading("")}}
+  async function openCase(id){setError("");setLoading("load");try{const c=await call("/cases/"+id,{token});setVisit(c.visit||blankVisit());setValues(c.values||blankCosts());setTitle(c.title);setPoints(c.coordinates);setReport(c.report);setMapCenter(c.coordinates);setTab("explore");notify("Opened "+c.title)}catch(e){setError(e.message)}finally{setLoading("")}}
   function addManual(e){e.preventDefault();const a=Number(lat),b=Number(lon);if(lat.trim()===""||lon.trim()===""||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>85||Math.abs(b)>180){setError("Enter latitude between −85 and 85 and longitude between −180 and 180.");return}
     appendPoint([a,b]);setMapCenter([a,b]);setLat("");setLon("");setError("")}
   async function importGeo(e){const file=e.target.files?.[0];if(!file)return;try{
@@ -152,7 +175,7 @@ export default function ParcelWorkspace(){
       if(shape.coordinates[0].some(p=>!Array.isArray(p)||!Number.isFinite(p[0])||!Number.isFinite(p[1])))throw Error("Coordinates must be numbers.");const ring=shape.coordinates[0].map(p=>[Number(p[1]),Number(p[0])]);
       if(ring.length>1 && ring[0][0]===ring.at(-1)[0] && ring[0][1]===ring.at(-1)[1])ring.pop();
       if(ring.length<3||ring.length>100||ring.some(p=>!Number.isFinite(p[0])||!Number.isFinite(p[1])))throw Error("The polygon contains invalid coordinates.");
-      measure(ring);apply(ring);notify("Boundary imported");
+      measure(ring);if(apply(ring)===false)return;notify("Boundary imported");
     }catch(err){setError(err.message)}finally{e.target.value=""}}
   function shareLocation(){if(!navigator.geolocation){setError("Your browser does not support location access.");return}
     navigator.geolocation.getCurrentPosition(p=>{setMapCenter([p.coords.latitude,p.coords.longitude]);setError("")},err=>setError("Could not access device position: "+err.message),{timeout:9000})}
@@ -165,14 +188,15 @@ export default function ParcelWorkspace(){
       <div className="ts-side-bottom"><div className="ts-live-dot"/>SOURCE-TRANSPARENT WORKSPACE<p>Maps from OpenStreetMap. Reports from geometry and requested OSM data only. No invented scores.</p><Link to="/">Field atlas ↗</Link></div>
     </aside>
     <main className="ts-main">
-      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tabs[tab]}</h1><p>{({explore:'Click the map, enter coordinates, import GeoJSON or create a plot from dimensions.',lab:'Test nine uniform distances from each edge.',lots:'Create two to eight equal-area lots and export the new geometry.',cost:'Use your own land and fencing rates to build an estimate.',survey:'Review edge distances and compass bearings.',cases:'Select two saved revisions to compare their shape and area.',convert:'Switch between metric and local land units.',method:'Sources, assumptions and limits.'})[tab]}</p></div><span className="ts-env">{local?"● SAVED IN THIS BROWSER":"● SERVER STORAGE"}</span></header>
+      <header className="ts-top"><div><div className="ts-kicker">FIELD INTELLIGENCE / PARCEL WORKSPACE</div><h1>{tabs[tab]}</h1><p>{({explore:'Click the map, enter coordinates, import GeoJSON or create a plot from dimensions.',lab:'Test nine uniform distances from each edge.',lots:'Create two to eight equal-area lots and export the new geometry.',cost:'Use your own land and fencing rates to build an estimate.',survey:'Review edge distances and compass bearings.',book:'Record observations, save revisions and print a parcel brief.',cases:'Select two saved revisions to compare their shape and area.',convert:'Switch between metric and local land units.',method:'Sources, assumptions and limits.'})[tab]}</p></div><span className="ts-env">{local?"● SAVED IN THIS BROWSER":"● SERVER STORAGE"}</span></header>
       {!local&&<div className="ts-token"><label>Access token (only if your server requires one) <input type="password" value={token} onChange={e=>setToken(e.target.value)} placeholder="Optional bearer token" autoComplete="off" /></label><span>Stored in this browser tab only. Use HTTPS for remote deployment.</span></div>}
        {notice&&<div role="status" className="landalert">{notice}</div>}
       {['lots','cost','survey','convert'].includes(tab)&&<LandTools {...{tab,points,download,apply,values,setValues,title}} edit={()=>setTab('explore')}/>}
       {error&&<div className="ts-alert"  role="alert"><span>{error}</span><button aria-label="Dismiss error" onClick={()=>setError("")}>×</button></div>}
+      {tab==="book"&&<Notebook {...{points,preview,title,setTitle,visit,setVisit,values,save,loading,download,restore,setTab}}/>}
       {tab==="lab"&&<SetbackLab points={points} token={token} call={call} download={download} edit={()=>setTab("explore")}/>}
       {tab==="explore"&&<div className="ts-layout">
-        <section className="ts-map-panel"><div className="ts-section-head"><div><div className="ts-kicker">01 / BOUNDARY SELECTION</div><h2>Parcel canvas</h2></div><div className="ts-actions"><button className="ts-btn quiet" onClick={shareLocation}>◎ My location</button><button className="ts-btn quiet" disabled={!points.length||!!loading} onClick={()=>{setPoints(v=>v.slice(0,-1));setReport(null);notify("");setError("")}}>↶ Undo</button><button className="ts-btn quiet" disabled={!points.length||!!loading} onClick={()=>{setPoints([]);setReport(null);setError("");notify("");setMapCenter(centre)}}>× Clear</button></div></div>
+        <section className="ts-map-panel"><div className="ts-section-head"><div><div className="ts-kicker">01 / BOUNDARY SELECTION</div><h2>Parcel canvas</h2></div><div className="ts-actions"><button className="ts-btn quiet" onClick={shareLocation}>◎ My location</button><button className="ts-btn quiet" disabled={!points.length||!!loading} onClick={()=>{setPoints(v=>v.slice(0,-1));setReport(null);notify("");setError("")}}>↶ Undo</button><button className="ts-btn quiet" disabled={!points.length||!!loading} onClick={()=>{if(local&&(visit.notes||visit.date||visit.checks.some(c=>c!=="Unchecked")||Object.values(values).some(v=>Number(v)>0))&&!window.confirm("Clear the draft including notes and prices?"))return;setPoints([]);resetNotes();setError("");notify("");setMapCenter(centre)}}>× Clear</button></div></div>
           <div className="ts-actions"><button className="ts-btn primary" onClick={()=>showBuilder(!builder)}>{builder?"Close dimensions":"Enter dimensions"}</button>
           {points.length>=3&&<button className="ts-btn" onClick={()=>setMapCenter([...points])}>Fit boundary</button>}
           <button className="ts-btn" onClick={()=>{const a=Number(lat),b=Number(lon);if(!lat||!lon||Math.abs(a)>85||Math.abs(b)>180){setError("Fill in both coordinate fields below the map before choosing Locate.");return}setMapCenter([a,b]);setError("")}}>Locate coordinates</button></div>
@@ -188,7 +212,7 @@ export default function ParcelWorkspace(){
         <section className="ts-right">
           <div className="ts-config"><div className="ts-kicker">02 / EVIDENCE SETTINGS</div><h2>Investigation</h2><label>Case name<input value={title} maxLength={100} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Survey plot A"/></label><div className="ts-inline"><label>Nearby radius<select value={radius} onChange={e=>setRadius(Number(e.target.value))}><option value={500}>500 metres</option><option value={1200}>1.2 kilometres</option><option value={2000}>2 kilometres</option><option value={3000}>3 kilometres</option></select></label><label className="ts-check"><input type="checkbox" checked={useOsm} onChange={e=>setUseOsm(e.target.checked)}/> Send centre and radius to Overpass</label></div>
           <div className="ts-actions"><button className="ts-btn primary" disabled={!preview||!!preview.error||!!loading} onClick={runAnalysis}>{loading==="analysis"?"Checking sources…":"Analyze parcel →"}</button><button className="ts-btn light" disabled={!preview||!!preview.error||!!loading} onClick={save}>{loading==="save"?"Saving…":"Save case"}</button></div>{notice&&<p className="landtip">{notice}</p>}{!preview&&<p className="landtip">A boundary needs three points. Select Enter dimensions for a rectangular plot.</p>}{preview?.error&&<p role="alert">{preview.error}</p>}
-          {preview&&!preview.error&&<div className="ts-actions"><button className="ts-btn" onClick={()=>setTab("lots")}>Divide this plot</button><button className="ts-btn" onClick={()=>setTab("cost")}>Estimate cost</button><button className="ts-btn" onClick={()=>download("parcel.geojson",preview.geojson,"application/geo+json")}>Export boundary</button></div>}<p className="ts-help">The polygon is validated for crossings, invalid coordinates and area. External OSM queries can time out; missing data is reported explicitly.</p></div>
+          {preview&&!preview.error&&<div className="ts-actions"><button className="ts-btn" onClick={()=>setTab("lots")}>Divide this plot</button><button className="ts-btn" onClick={()=>setTab("cost")}>Estimate cost</button>{local&&<button className="ts-btn" onClick={()=>setTab("book")}>Field notebook</button>}<button className="ts-btn" onClick={()=>download("parcel.geojson",preview.geojson,"application/geo+json")}>Export boundary</button></div>}<p className="ts-help">The polygon is validated for crossings, invalid coordinates and area. External OSM queries can time out; missing data is reported explicitly.</p></div>
           <div className="ts-report"><div className="ts-kicker">03 / RESULT</div><Dossier report={report}/></div>
         </section>
       </div>}

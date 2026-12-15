@@ -8,7 +8,7 @@ export default function Atlas(){
  const [i,select]=useState(2)
  const row=demo.features[i], p=row.properties
  return <main className="atlas">
-   <header><b>TERRAVO</b><span>LAND PLANNING &nbsp; / &nbsp; TERRAVO 3</span><Link to="/parcel-workspace?view=cases">Saved cases â†—</Link></header>
+   <header><b>TERRAVO</b><span>LAND PLANNING &nbsp; / &nbsp; TERRAVO 4</span><Link to="/parcel-workspace?view=cases">Saved cases â†—</Link></header>
    <section>
     <div><small>LANDINSPECTOR &nbsp; / &nbsp; PARCEL STUDY</small>
       <h1>Plan your land.<br/><em>Test every plot.</em></h1>

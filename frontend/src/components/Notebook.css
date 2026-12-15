@@ -1,0 +1,16 @@
+.book{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(295px,1fr);gap:18px}
+.bookplan{background:#113b32;color:white;border-radius:13px;padding:16px;display:flex;align-items:center;gap:20px}
+.bookplan svg{width:45%;height:185px}
+.book .bookplan p{color:#cef7e6;margin:4px 0}
+.bookplan h2,.book h2{font-size:clamp(22px,2.1vw,36px)}
+.book select,.book textarea{border:1px solid #bfd6cd;border-radius:9px;background:#f6faf7;color:#173e33;padding:10px}
+.book textarea{width:100%;margin:14px 0;min-height:160px;resize:vertical}
+.book .landrow{padding:9px 0}
+.book .ts-actions{gap:8px}
+.fieldfile{position:absolute;opacity:0;width:1px;height:1px}
+.ts-app label:has(.fieldfile){cursor:pointer}
+.ts-app label:has(.fieldfile:focus-visible){outline:2px solid green}
+.paperonly{display:none}
+@media(max-width:1100px){.book{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:550px){.bookplan{display:block}.bookplan svg{width:100%;height:145px}}
+@media print{.book{display:block;print-color-adjust:exact}.book .landbox{border:0;padding:6px 0;margin:0;box-shadow:none}.book .screenonly,.ts-app .landalert{display:none!important}.book .paperonly{display:block;white-space:pre-wrap}.book .landrow{break-inside:avoid;padding:6px}.bookplan{display:flex}.bookplan svg{height:135px;width:40%}.bookplan p,.bookplan h2{color:white}}

@@ -104,3 +104,11 @@ Choose **Enter dimensions** for a rectangle at the current map centre, or draw o
 - **Survey export** lists initial bearings clockwise from north, distances and vertices in CSV. These local approximations are for planning only.
 
 Run `node field.test.mjs` from frontend to verify rectangle rotation, unit conversion, cost arithmetic, both cutting directions, multipart lots and overlap.
+
+## Terravo 4 · Field notebook
+
+In the [public workspace](https://terravo-landinspector.harmoniousbarn128.chatgpt.site/#/parcel-workspace?view=book), record a visit date, mark five inspection items and enter observations. Open Cost & fencing to enter rates, then return to the notebook. Each revision stores its own notes and quotes. Older cases reopen with a blank checklist and zero rates.
+
+Use Export field file to transfer a single draft. This JSON contains the boundary, title, notes, checklist, date and rates. Import validates them and recalculates geometry and cost before replacing the draft. Files contain location details in plain text. Keep them private. External facility observations are separate and can be exported from Explore parcel.
+
+Run the notebook locally with **npm run dev -- --mode field** in frontend. The server-backed edition keeps its existing geometry and case API. [Editable draw.io diagrams](docs/Terravo.drawio) include the notebook workflow.

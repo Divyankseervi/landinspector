@@ -25,3 +25,13 @@ assert.throws(()=>rectangle(0,0,1,2))
 assert.throws(()=>divide(rect,1,0))
 console.log('Plot generation, bearings, division, cost and units passed')
 assert.equal(measure(rectangle(60,40,13,79,37)).area_m2,2400)
+
+import {blankVisit,blankCosts,readField,estimate} from './src/notebook.js'
+const record={format:'terravo-field-v1',coordinates:rect,visit:blankVisit(),values:blankCosts(),title:'West'}
+assert.deepEqual(readField(record),record)
+assert.throws(()=>readField({...record,visit:{...record.visit,date:'2026-02-30'}}))
+assert.throws(()=>readField({...record,visit:{...record.visit,checks:['Observed']}}))
+assert.throws(()=>readField({...record,values:{...record.values,rate:'-1'}}))
+assert.throws(()=>readField({...record,coordinates:[[12,79],[13,79]]}))
+assert.equal(estimate(measure(rect),{unit:'m²',rate:'10',gate:'3',extras:'500',fence:'100'}).total,44200)
+console.log('Notebook validation and estimate passed')
