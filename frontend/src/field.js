@@ -95,3 +95,68 @@ export async function localCall(path,{method='GET',body}={}){
   if(method==='DELETE'){localStorage.setItem(key,JSON.stringify(get().filter(c=>c.id!==id)));return}
   return get().find(c=>c.id===id)
 }
+export const units={'m²':1,'ft²':0.09290304,'yd²':0.83612736,acre:4046.8564224,hectare:10000,cent:40.468564224,ground:222.967296,guntha:101.17141056}
+export function rectangle(width,depth,lat,lon,bearing=0){
+  if(![width,depth,lat,lon,bearing].every(Number.isFinite)||width<=0||depth<=0)throw Error('Enter positive dimensions and a centre.')
+  const angle=bearing*rad
+  const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+    const x=a*width/2,y=b*depth/2
+    return [lat+(y*Math.cos(angle)-x*Math.sin(angle))/(R*rad),
+      lon+(x*Math.cos(angle)+y*Math.sin(angle))/(R*rad*Math.cos(lat*rad))]
+  })
+  plane(ring)
+  return ring
+}
+
+// Cut at cumulative area targets. A concave boundary can yield a multipart strip.
+export function divide(points,count,axis){
+  if(!Number.isInteger(count)||count<2||count>8||![0,1].includes(axis))throw Error('Choose two to eight lots and a direction.')
+  const {shape,area,reverse}=plane(points)
+  if(area/count<1)throw Error('Each lot must cover at least 1 m².')
+  const coords=shape.getCoordinates().map(c=>axis===0?c.x:c.y)
+  const min=Math.min(...coords)-1,max=Math.max(...coords)+1
+  function clip(a,b){
+    const corners=[[a,-200000],[b,-200000],[b,200000],[a,200000],[a,-200000]]
+    const mask=new Reader().read({type:'Polygon',coordinates:[axis?corners.map(([x,y])=>[y,x]):corners]})
+    return Overlay.intersection(shape,mask)
+  }
+  const cuts=[min]
+  for(let i=1;i<count;i++){
+    let a=min,b=max
+    for(let j=0;j<36;j++){
+      const x=(a+b)/2
+      if(clip(min,x).getArea()<area*i/count)a=x
+      else b=x
+    }
+    cuts.push((a+b)/2)
+  }
+  cuts.push(max)
+  const features=cuts.slice(1).map((end,i)=>{
+    const piece=clip(cuts[i],end)
+    const polygons=[]
+    function collect(g){
+      if(g.getGeometryType()==='Polygon')polygons.push(new Writer().write(g).coordinates.map(r=>r.map(reverse)))
+      else if(g.getGeometryType()==='MultiPolygon'||g.getGeometryType()==='GeometryCollection')
+        for(let k=0;k<g.getNumGeometries();k++)collect(g.getGeometryN(k))
+    }
+    collect(piece)
+    if(!polygons.length||Math.abs(piece.getArea()-area/count)>.02)throw Error('Try the other direction or simplify this outline.')
+    return {type:'Feature',properties:{lot:i+1,area_m2:round(piece.getArea()),parts:polygons.length},
+      geometry:{type:'MultiPolygon',coordinates:polygons}}
+  })
+  return {type:'FeatureCollection',features}
+}
+export function budget(area,perimeter,{rate,unit,extras,fence,gate}){
+  if(![area,perimeter,rate,extras,fence,gate].every(n=>Number.isFinite(n)&&n>=0)||!Object.hasOwn(units,unit))throw Error('Enter non-negative costs and measurements.')
+  if(gate>perimeter)throw Error('The gate opening exceeds the perimeter.')
+  const plot=area/units[unit]*rate, length=perimeter-gate
+  return {plot,extras,length,fencing:length*fence,total:plot+extras+length*fence}
+}
+export function bearings(points){
+  return points.map(([a,b],i)=>{
+    const [c,d]=points[(i+1)%points.length]
+    const y=Math.sin((d-b)*rad)*Math.cos(c*rad)
+    const x=Math.cos(a*rad)*Math.sin(c*rad)-Math.sin(a*rad)*Math.cos(c*rad)*Math.cos((d-b)*rad)
+    return [i+1,a,b,round(metres([a,b],[c,d])),round((Math.atan2(y,x)/rad+360)%360)%360]
+  })
+}

@@ -94,3 +94,13 @@ The original research code remains available as a reference. No proprietary or p
 ## Course submission
 
 Software Engineering Lab Assessment 2 materials include a proposed schedule, Gantt chart, PERT, activity network, CPM, staff allocation and COCOMO. Those estimates are **planning exercises**, not claims that the development team actually spent that duration or salary.
+## Terravo 3 · Parcel planning
+
+Choose **Enter dimensions** for a rectangle at the current map centre, or draw or import your own polygon. The draft boundary survives navigation in the same tab. Use **Save case** to keep a named copy on the device. The public build keeps the active screens independent of the experimental dashboard.
+
+- **Divide land** clips the measured polygon into 2–8 equal-area bands with a binary search on cumulative area. Change orientation to compare layouts. Disconnected lots are flagged. The export is a multi-feature GIS file, separate from the single-polygon importer.
+- **Cost & fencing** uses your quotes, other charges and gate openings. It does not fetch prices.
+- **Area converter** supports eight units, including grounds, cents and gunthas.
+- **Survey export** lists initial bearings clockwise from north, distances and vertices in CSV. These local approximations are for planning only.
+
+Run `node field.test.mjs` from frontend to verify rectangle rotation, unit conversion, cost arithmetic, both cutting directions, multipart lots and overlap.

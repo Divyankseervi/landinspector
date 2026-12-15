@@ -21,3 +21,11 @@
 .atlas footer{border-top:1px solid #41645a;color:#b4d3c8;font-size:15px}
 @media(max-width:900px){.atlas section{grid-template-columns:1fr;gap:30px}.atlas h1{font-size:9vw}.atlas header span{display:none}.atlas .atlaslab{margin-right:0}.atlas p{font-size:16px}.atlas footer{display:grid;grid-template-columns:1fr 1fr;font-size:13px}}
 .ts-app .overlay-plan{max-height:240px;width:100%;margin:18px 0;background:#0e332d;border-radius:12px}
+
+.atlas footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.atlas footer a{padding:16px;border:1px solid #41645a;border-radius:12px;background:#10372e;display:grid;gap:9px;transition:background .2s}
+.atlas footer b{color:#f5f7ec;font-weight:600}
+.atlas footer a:hover{background:#205347;text-decoration:none}
+.atlas footer small{color:#acffd5;font-size:12px}
+@media(max-width:1060px){.atlas footer{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){.atlas footer{grid-template-columns:1fr 1fr}.atlas footer a{padding:12px}}

@@ -434,6 +434,10 @@ function SafetyQuickCheck() {
    App Router
 =========================== */
 export default function App() {
+  if(import.meta.env.VITE_FIELD_MODE==="local")return <Routes>
+    <Route path="/parcel-workspace" element={<ParcelWorkspace/>}/>
+    <Route path="*" element={<Atlas/>}/>
+  </Routes>
   return (
     <Routes>
       <Route path="/" element={<Atlas />} />

@@ -9,3 +9,19 @@ assert.throws(()=>measure([a[0],a[2],a[1],a[3]]))
 assert.equal(scenarios(a).features.length,9)
 assert.ok(Math.abs(measure(a).area_m2-12364)<2)
 console.log('Six field checks passed')
+import {divide,rectangle,units,budget,bearings} from './src/field.js'
+const rect=rectangle(60,40,12,79)
+assert.equal(measure(rect).area_m2,2400)
+assert.equal(bearings(rect)[0][4],90)
+for(const axis of [0,1])for(let n=2;n<=8;n++){
+ const lots=divide(rect,n,axis).features
+ assert.equal(lots.length,n)
+ assert.ok(lots.every(l=>Math.abs(l.properties.area_m2-2400/n)<.01))
+}
+assert.equal(divide([[0,0],[0,.001],[.0002,.001],[.0002,.0002],[.0008,.0002],[.0008,.001],[.001,.001],[.001,0]],2,0).features[1].properties.parts,2)
+assert.equal(budget(100,40,{unit:'m²',rate:20,extras:50,gate:2,fence:10}).total,2430)
+assert.equal(units.acre/units['ft²'],43560)
+assert.throws(()=>rectangle(0,0,1,2))
+assert.throws(()=>divide(rect,1,0))
+console.log('Plot generation, bearings, division, cost and units passed')
+assert.equal(measure(rectangle(60,40,13,79,37)).area_m2,2400)

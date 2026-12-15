@@ -1,0 +1,33 @@
+.ts-sidebar{overflow:auto}
+.landbox,.landbar{border:1px solid #d6e4dc;border-radius:16px;padding:clamp(14px,2vw,30px);background:#fff;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.landbox h3{font-size:21px;font-weight:700;letter-spacing:-.5px}
+.landbox h2{font-size:clamp(28px,3vw,46px);font-weight:750;letter-spacing:-1.5px}
+.landbox p,.landtip{font-size:14px;color:#46665d;margin:10px 0;line-height:1.5}
+.landbox small{font:600 12px monospace;letter-spacing:1.5px}
+.landpair,.landgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.landgrid{margin:16px 0}
+.landgrid label{font-size:13px;font-weight:650;min-width:0}
+.landgrid input,.landgrid select,.landsearch input{border-radius:8px;padding:11px;width:100%;border:1px solid #c5d7d0;display:block;background:white;color:#163c34;margin-top:5px}
+.landbox .ts-btn{margin-top:12px}
+.landrow,.landbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.landrow{padding:14px 0;border-bottom:1px solid #e3ebe7;font-size:15px}
+.landrow i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.plotview{background:#103a32;color:#bef8d9}.plotview p{color:white}
+.lots{width:100%;height:auto;max-height:475px;margin:15px 0}
+.ts-app .landalert{background:#d2f3df;color:#174f38;padding:12px 16px;margin-bottom:12px;border-radius:9px}
+.landsearch{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.landsearch input{margin:0;flex:1;min-width:150px}
+.ts-map-caption{pointer-events:none}
+.ts-app .ts-map{background-color:#dae7dd;background-image:linear-gradient(#183a2b18 1px,transparent 1px),linear-gradient(90deg,#183a2b18 1px,transparent 1px);background-size:28px 28px}
+.ts-app .ts-right,.ts-app .ts-layout>*{min-width:0}
+@media(max-width:1060px){.landpair{grid-template-columns:1fr}.landpair .landbox{margin:0}}
+@media(max-width:560px){.landgrid{gap:10px}.landgrid input,.landgrid select{padding:10px 6px}.landgrid .landrow{display:block}.landgrid .landrow b{display:block}.ts-app .ts-sidebar nav button{padding:8px;font-size:12px}.ts-app .ts-right{grid-template-columns:minmax(0,1fr)}}
+
+
+.landbox summary{cursor:pointer;font-size:14px;font-weight:700}
+.landbox summary::marker{color:#078562}
+.landbox .landbox{padding:0;border:0}
+.landbox .landbox .landgrid{max-width:660px}
+.ts-app .ts-sidebar .ts-sidebar-label{margin-top:25px}
+.ts-app .ts-sidebar nav button{padding-top:10px;padding-bottom:10px}
+.ts-app .ts-side-bottom{padding-top:12px}
