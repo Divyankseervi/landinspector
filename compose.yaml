@@ -3,7 +3,7 @@ services:
     build: .
     container_name: landinspector-terrascope
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       LANDINSPECTOR_ACCESS_TOKEN: ${LANDINSPECTOR_ACCESS_TOKEN:?Set a strong LANDINSPECTOR_ACCESS_TOKEN before running Docker Compose}
       LANDINSPECTOR_DB: /app/data/parcels.sqlite3
